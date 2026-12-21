@@ -1,0 +1,48 @@
+{
+  "name": "__PKG_NAME__",
+  "version": "0.1.0",
+  "description": "__DESCRIPTION__",
+  "license": "MIT",
+  "author": "QuantQbit",
+  "keywords": [],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quantqbit/quantqbit-oss.git",
+    "directory": "libs/__LIB_NAME__/js"
+  },
+  "homepage": "https://github.com/quantqbit/quantqbit-oss/tree/main/libs/__LIB_NAME__/js#readme",
+  "bugs": "https://github.com/quantqbit/quantqbit-oss/issues",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && node ../../../tools/copy-types.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:package": "publint --strict"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,27 @@
+QuantQbit open source
+Copyright (c) 2026 FinTechLife (QuantQbit)
+
+This project is released under the MIT licence (see LICENSE).
+
+--------------------------------------------------------------------------------
+Lightweight Charts
+
+@quantqbit/chart and @quantqbit/pattern-overlays are built to be used with
+TradingView Lightweight Charts(TM), which you install yourself as a separate
+package ("lightweight-charts"). It is not copied into this project.
+
+    TradingView Lightweight Charts(TM)
+    Copyright (c) TradingView, Inc. https://www.tradingview.com/
+    Licensed under the Apache License, Version 2.0
+    https://github.com/tradingview/lightweight-charts
+    (see the LICENSE and NOTICE files of that project for the exact text)
+
+The Lightweight Charts licence notice asks that a page using it carries a
+visible attribution: the TradingView name with a link to
+https://www.tradingview.com/. Lightweight Charts can show this for you as a
+small logo link on the chart (the "attributionLogo" option, on by default).
+@quantqbit/chart leaves that option on. If you turn it off, you must place the
+attribution somewhere else on your page yourself.
+
+"TradingView" and "Lightweight Charts" are trademarks of TradingView, Inc.
+This project is not affiliated with, sponsored by or endorsed by TradingView.

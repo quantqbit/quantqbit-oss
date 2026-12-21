@@ -1,0 +1,56 @@
+{
+  "name": "@quantqbit/chart",
+  "version": "0.1.0",
+  "description": "A React price chart built on Lightweight Charts: candles, Heikin-Ashi, extra series and panes, live prices, time zones, price levels, volume profile, Fibonacci, EMA and plug-in drawing layers.",
+  "license": "MIT",
+  "author": "QuantQbit",
+  "keywords": [
+    "lightweight-charts",
+    "react",
+    "chart",
+    "candlestick",
+    "heikin-ashi",
+    "volume profile",
+    "financial chart",
+    "trading"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quantqbit/quantqbit-oss.git",
+    "directory": "libs/chart/js"
+  },
+  "homepage": "https://github.com/quantqbit/quantqbit-oss/tree/main/libs/chart/js#readme",
+  "bugs": "https://github.com/quantqbit/quantqbit-oss/issues",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "vite build && node ../../../tools/copy-types.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:package": "publint --strict"
+  },
+  "peerDependencies": {
+    "lightweight-charts": "^5.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,74 @@
+name: Release to PyPI
+
+# Starts when a tag like  patterns-python-v0.1.0  is pushed.
+# The tag names the library folder (libs/patterns/python) and the version.
+on:
+  push:
+    tags:
+      - '*-python-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      dir: ${{ steps.tag.outputs.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - id: tag
+        name: Read the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^([a-z][a-z0-9-]*)-python-v([0-9]+\.[0-9]+\.[0-9]+([-.]?[0-9A-Za-z.]+)?)$ ]]; then
+            echo "Tag '$TAG' is not of the form <library>-python-v<version>"; exit 1
+          fi
+          dir="libs/${BASH_REMATCH[1]}/python"
+          version="${BASH_REMATCH[2]}"
+          [ -f "$dir/pyproject.toml" ] || { echo "No package at $dir"; exit 1; }
+          actual="$(python -c "import tomllib,sys; print(tomllib.load(open(sys.argv[1],'rb'))['project']['version'])" "$dir/pyproject.toml")"
+          if [ "$actual" != "$version" ]; then
+            echo "Tag says $version but $dir/pyproject.toml says $actual"; exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        working-directory: ${{ steps.tag.outputs.dir }}
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          ruff check .
+          pytest
+
+      - name: Build
+        working-directory: ${{ steps.tag.outputs.dir }}
+        run: |
+          rm -rf dist
+          python -m build
+          pip install twine
+          twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: ${{ steps.tag.outputs.dir }}/dist
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write   # lets PyPI confirm this run came from this repository; no stored password
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

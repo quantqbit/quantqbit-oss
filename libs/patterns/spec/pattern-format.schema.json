@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/quantqbit/quantqbit-oss/libs/patterns/spec/pattern-format.schema.json",
+  "title": "quantqbit-patterns report, format 1",
+  "description": "What `quantqbit_patterns.scan()` returns and what `@quantqbit/pattern-overlays` draws. All times are Unix seconds. All prices are in the same unit as the candles.",
+  "type": "object",
+  "required": ["format", "candles_count", "chart_patterns", "candle_patterns"],
+  "properties": {
+    "format": { "const": "quantqbit-patterns/1" },
+    "candles_count": { "type": "integer", "minimum": 0 },
+    "first_time": { "type": ["integer", "null"] },
+    "last_time": { "type": ["integer", "null"] },
+    "chart_patterns": { "type": "array", "items": { "$ref": "#/$defs/chartPattern" } },
+    "candle_patterns": { "type": "array", "items": { "$ref": "#/$defs/candlePattern" } },
+    "market_structure": { "type": "object" }
+  },
+  "$defs": {
+    "price": { "type": ["number", "null"] },
+    "point": {
+      "description": "[x, price]. x is a time in Unix seconds when the geometry has unit \"time\", otherwise a bar number (0 = first candle).",
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "points": { "type": "array", "items": { "$ref": "#/$defs/point" } },
+    "chartPattern": {
+      "type": "object",
+      "required": ["name", "pattern_type", "signal", "confidence", "start_index", "end_index", "status"],
+      "properties": {
+        "name": { "type": "string", "description": "snake_case pattern name, e.g. ascending_triangle" },
+        "pattern_type": { "enum": ["continuation", "reversal"] },
+        "signal": { "enum": ["bullish", "bearish", "neutral"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "A ranking score. Not a measured win rate." },
+        "start_index": { "type": "integer" },
+        "end_index": { "type": "integer" },
+        "breakout_index": { "type": ["integer", "null"] },
+        "start_time": { "type": ["integer", "null"] },
+        "end_time": { "type": ["integer", "null"] },
+        "breakout_time": { "type": ["integer", "null"] },
+        "breakout_kind": { "enum": ["classic", "failed_opposite", "bilateral"] },
+        "is_fresh_breakout": { "type": "boolean" },
+        "status": { "enum": ["forming", "breakout", "retested"] },
+        "entry_price": { "$ref": "#/$defs/price" },
+        "retest_entry": { "$ref": "#/$defs/price" },
+        "stop_loss": { "$ref": "#/$defs/price" },
+        "target": { "$ref": "#/$defs/price" },
+        "neckline": { "$ref": "#/$defs/price" },
+        "resistance": { "$ref": "#/$defs/price" },
+        "support": { "$ref": "#/$defs/price" },
+        "description": { "type": "string" },
+        "geometry": { "$ref": "#/$defs/geometry" }
+      }
+    },
+    "geometry": {
+      "description": "The exact points to draw. `kind` says which keys are present.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["channel", "pivots", "harmonic", "diamond", "cup_handle", "curve", "island"] },
+        "unit": { "enum": ["time", "index"], "description": "\"time\" after to_drawable(); absent or \"index\" for raw detector output." },
+        "upper": { "$ref": "#/$defs/points" },
+        "lower": { "$ref": "#/$defs/points" },
+        "pole": { "$ref": "#/$defs/points" },
+        "pivots": { "$ref": "#/$defs/points" },
+        "neckline": { "$ref": "#/$defs/points" },
+        "labels": { "type": "array", "items": { "type": "string" }, "description": "One letter per pivot, e.g. X A B C D." },
+        "ratios": { "type": "object", "description": "Fibonacci ratios of a harmonic pattern, by leg name." },
+        "vertices": { "$ref": "#/$defs/points" },
+        "cup_curve": { "$ref": "#/$defs/points" },
+        "handle_upper": { "$ref": "#/$defs/points" },
+        "handle_lower": { "$ref": "#/$defs/points" },
+        "rim": { "$ref": "#/$defs/points" },
+        "curve_points": { "$ref": "#/$defs/points" },
+        "gap_in": { "$ref": "#/$defs/points" },
+        "gap_out": { "$ref": "#/$defs/points" },
+        "island_box": { "$ref": "#/$defs/points" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "channel" } } }, "then": { "required": ["upper", "lower"] } },
+        { "if": { "properties": { "kind": { "const": "pivots" } } }, "then": { "required": ["pivots"] } },
+        { "if": { "properties": { "kind": { "const": "harmonic" } } }, "then": { "required": ["pivots", "labels"] } },
+        { "if": { "properties": { "kind": { "const": "diamond" } } }, "then": { "required": ["vertices"] } },
+        { "if": { "properties": { "kind": { "const": "cup_handle" } } }, "then": { "required": ["cup_curve", "rim"] } },
+        { "if": { "properties": { "kind": { "const": "curve" } } }, "then": { "required": ["curve_points"] } },
+        { "if": { "properties": { "kind": { "const": "island" } } }, "then": { "required": ["island_box"] } }
+      ]
+    },
+    "candlePattern": {
+      "type": "object",
+      "required": ["name", "type", "confidence", "index", "timestamp", "candles_involved"],
+      "properties": {
+        "name": { "type": "string", "description": "snake_case pattern name, e.g. bullish_engulfing" },
+        "type": { "enum": ["bullish", "bearish", "neutral"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "A ranking score. Not a measured win rate." },
+        "index": { "type": "integer", "description": "Bar number of the last candle of the pattern." },
+        "timestamp": { "type": "integer", "description": "Time of that candle, Unix seconds." },
+        "candles_involved": { "type": "integer", "minimum": 1 },
+        "entry_price": { "$ref": "#/$defs/price" },
+        "stop_loss": { "$ref": "#/$defs/price" },
+        "target": { "$ref": "#/$defs/price" },
+        "description": { "type": "string" },
+        "trend_context": { "type": "string" },
+        "volume_confirmed": { "type": "boolean" }
+      }
+    }
+  }
+}

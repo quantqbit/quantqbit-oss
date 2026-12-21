@@ -1,0 +1,923 @@
+{
+ "candles": [
+  {
+   "close": 115.0,
+   "high": 115.8,
+   "low": 114.2,
+   "open": 115.0,
+   "time": 1700000000,
+   "volume": 10000.0
+  },
+  {
+   "close": 112.7,
+   "high": 113.5,
+   "low": 111.9,
+   "open": 112.7,
+   "time": 1700086400,
+   "volume": 10000.0
+  },
+  {
+   "close": 110.58,
+   "high": 111.38,
+   "low": 109.78,
+   "open": 110.58,
+   "time": 1700172800,
+   "volume": 10000.0
+  },
+  {
+   "close": 108.66,
+   "high": 109.46,
+   "low": 107.86,
+   "open": 108.66,
+   "time": 1700259200,
+   "volume": 10000.0
+  },
+  {
+   "close": 106.94,
+   "high": 107.74,
+   "low": 106.14,
+   "open": 106.94,
+   "time": 1700345600,
+   "volume": 10000.0
+  },
+  {
+   "close": 105.4,
+   "high": 106.2,
+   "low": 104.6,
+   "open": 105.4,
+   "time": 1700432000,
+   "volume": 10000.0
+  },
+  {
+   "close": 104.06,
+   "high": 104.86,
+   "low": 103.26,
+   "open": 104.06,
+   "time": 1700518400,
+   "volume": 10000.0
+  },
+  {
+   "close": 102.9,
+   "high": 103.7,
+   "low": 102.1,
+   "open": 102.9,
+   "time": 1700604800,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.94,
+   "high": 102.74,
+   "low": 101.14,
+   "open": 101.94,
+   "time": 1700691200,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.18,
+   "high": 101.98,
+   "low": 100.38,
+   "open": 101.18,
+   "time": 1700777600,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.6,
+   "high": 101.4,
+   "low": 99.8,
+   "open": 100.6,
+   "time": 1700864000,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.22,
+   "high": 101.02,
+   "low": 99.42,
+   "open": 100.22,
+   "time": 1700950400,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.02,
+   "high": 100.82,
+   "low": 99.22,
+   "open": 100.02,
+   "time": 1701036800,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.02,
+   "high": 100.82,
+   "low": 99.22,
+   "open": 100.02,
+   "time": 1701123200,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.22,
+   "high": 101.02,
+   "low": 99.42,
+   "open": 100.22,
+   "time": 1701209600,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.6,
+   "high": 101.4,
+   "low": 99.8,
+   "open": 100.6,
+   "time": 1701296000,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.18,
+   "high": 101.98,
+   "low": 100.38,
+   "open": 101.18,
+   "time": 1701382400,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.94,
+   "high": 102.74,
+   "low": 101.14,
+   "open": 101.94,
+   "time": 1701468800,
+   "volume": 10000.0
+  },
+  {
+   "close": 102.9,
+   "high": 103.7,
+   "low": 102.1,
+   "open": 102.9,
+   "time": 1701555200,
+   "volume": 10000.0
+  },
+  {
+   "close": 104.06,
+   "high": 104.86,
+   "low": 103.26,
+   "open": 104.06,
+   "time": 1701641600,
+   "volume": 10000.0
+  },
+  {
+   "close": 105.4,
+   "high": 106.2,
+   "low": 104.6,
+   "open": 105.4,
+   "time": 1701728000,
+   "volume": 10000.0
+  },
+  {
+   "close": 106.94,
+   "high": 107.74,
+   "low": 106.14,
+   "open": 106.94,
+   "time": 1701814400,
+   "volume": 10000.0
+  },
+  {
+   "close": 108.66,
+   "high": 109.46,
+   "low": 107.86,
+   "open": 108.66,
+   "time": 1701900800,
+   "volume": 10000.0
+  },
+  {
+   "close": 110.58,
+   "high": 111.38,
+   "low": 109.78,
+   "open": 110.58,
+   "time": 1701987200,
+   "volume": 10000.0
+  },
+  {
+   "close": 112.7,
+   "high": 113.5,
+   "low": 111.9,
+   "open": 112.7,
+   "time": 1702073600,
+   "volume": 10000.0
+  },
+  {
+   "close": 115.0,
+   "high": 115.8,
+   "low": 114.2,
+   "open": 115.0,
+   "time": 1702160000,
+   "volume": 10000.0
+  },
+  {
+   "close": 114.5,
+   "high": 115.3,
+   "low": 113.7,
+   "open": 114.5,
+   "time": 1702246400,
+   "volume": 10000.0
+  },
+  {
+   "close": 114.06,
+   "high": 114.86,
+   "low": 113.26,
+   "open": 114.06,
+   "time": 1702332800,
+   "volume": 10000.0
+  },
+  {
+   "close": 113.62,
+   "high": 114.42,
+   "low": 112.83,
+   "open": 113.62,
+   "time": 1702419200,
+   "volume": 10000.0
+  },
+  {
+   "close": 113.19,
+   "high": 113.99,
+   "low": 112.39,
+   "open": 113.19,
+   "time": 1702505600,
+   "volume": 10000.0
+  },
+  {
+   "close": 112.75,
+   "high": 113.55,
+   "low": 111.95,
+   "open": 112.75,
+   "time": 1702592000,
+   "volume": 10000.0
+  },
+  {
+   "close": 112.31,
+   "high": 113.11,
+   "low": 111.51,
+   "open": 112.31,
+   "time": 1702678400,
+   "volume": 10000.0
+  },
+  {
+   "close": 111.88,
+   "high": 112.67,
+   "low": 111.08,
+   "open": 111.88,
+   "time": 1702764800,
+   "volume": 10000.0
+  },
+  {
+   "close": 111.44,
+   "high": 112.24,
+   "low": 110.64,
+   "open": 111.44,
+   "time": 1702851200,
+   "volume": 10000.0
+  },
+  {
+   "close": 111.0,
+   "high": 111.8,
+   "low": 110.2,
+   "open": 111.0,
+   "time": 1702937600,
+   "volume": 10000.0
+  },
+  {
+   "close": 116.5,
+   "high": 117.3,
+   "low": 115.7,
+   "open": 116.5,
+   "time": 1703024000,
+   "volume": 10000.0
+  }
+ ],
+ "expected_kind": "cup_handle",
+ "name": "cup_handle",
+ "report": {
+  "candle_patterns": [
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 0,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700000000,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 1,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700086400,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 2,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700172800,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 3,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700259200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 4,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700345600,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 5,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700432000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 6,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700518400,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 7,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700604800,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 8,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700691200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 9,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700777600,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 10,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700864000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 11,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700950400,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 12,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701036800,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 13,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701123200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 14,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701209600,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 15,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701296000,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 16,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701382400,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 17,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701468800,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 18,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701555200,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 19,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701641600,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 20,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701728000,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 21,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701814400,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 22,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701900800,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 23,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701987200,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 24,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702073600,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 25,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702160000,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 26,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702246400,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.78,
+    "description": "Rare three-Doji exhaustion reversal (Tri-Star)",
+    "entry_price": 114.5,
+    "index": 26,
+    "name": "tristar_bearish",
+    "stop_loss": 115.8,
+    "target": 111.39,
+    "timestamp": 1702246400,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 27,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702332800,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 28,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702419200,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 29,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702505600,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 30,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702592000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 31,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702678400,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 32,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702764800,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 33,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702851200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 34,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702937600,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 35,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1703024000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.78,
+    "description": "Rare three-Doji exhaustion reversal (Tri-Star)",
+    "entry_price": 116.5,
+    "index": 35,
+    "name": "tristar_bullish",
+    "stop_loss": 110.2,
+    "target": 125.95,
+    "timestamp": 1703024000,
+    "trend_context": "downtrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   }
+  ],
+  "candles_count": 36,
+  "chart_patterns": [
+   {
+    "breakout_index": 35,
+    "breakout_kind": "classic",
+    "breakout_time": 1703024000,
+    "confidence": 0.76,
+    "description": "Rounded cup with upper-half handle consolidation",
+    "end_index": 35,
+    "end_time": 1703024000,
+    "entry_price": 116.5,
+    "geometry": {
+     "cup_curve": [
+      [
+       1700000000,
+       115.8
+      ],
+      [
+       1700518400,
+       103.26
+      ],
+      [
+       1700777600,
+       100.38
+      ],
+      [
+       1701036800,
+       99.22
+      ],
+      [
+       1701209600,
+       99.42
+      ],
+      [
+       1701468800,
+       101.14
+      ],
+      [
+       1702073600,
+       113.5
+      ]
+     ],
+     "handle_lower": [
+      [
+       1702160000,
+       113.35
+      ],
+      [
+       1703024000,
+       111.64
+      ]
+     ],
+     "handle_upper": [
+      [
+       1702160000,
+       114.95
+      ],
+      [
+       1703024000,
+       113.24
+      ]
+     ],
+     "kind": "cup_handle",
+     "rim": [
+      [
+       1700000000,
+       114.65
+      ],
+      [
+       1703024000,
+       114.65
+      ]
+     ],
+     "unit": "time"
+    },
+    "is_fresh_breakout": false,
+    "name": "cup_handle",
+    "neckline": null,
+    "pattern_type": "continuation",
+    "resistance": 114.65,
+    "retest_entry": 114.65,
+    "signal": "bullish",
+    "start_index": 0,
+    "start_time": 1700000000,
+    "status": "breakout",
+    "stop_loss": 110.2,
+    "support": 110.2,
+    "target": 130.08
+   }
+  ],
+  "first_time": 1700000000,
+  "format": "quantqbit-patterns/1",
+  "last_time": 1703024000
+ }
+}

@@ -1,0 +1,55 @@
+name: Release to npm
+
+# Starts when a tag like  chart-js-v0.1.0  is pushed.
+# The tag names the library folder (libs/chart/js) and the version.
+on:
+  push:
+    tags:
+      - '*-js-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write   # lets npm confirm this run came from this repository; no stored password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      # Publishing without a stored token needs a recent npm.
+      - run: npm install -g npm@latest
+
+      - id: tag
+        name: Read the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^([a-z][a-z0-9-]*)-js-v([0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?)$ ]]; then
+            echo "Tag '$TAG' is not of the form <library>-js-v<version>"; exit 1
+          fi
+          dir="libs/${BASH_REMATCH[1]}/js"
+          version="${BASH_REMATCH[2]}"
+          [ -f "$dir/package.json" ] || { echo "No package at $dir"; exit 1; }
+          actual="$(node -p "require('./$dir/package.json').version")"
+          if [ "$actual" != "$version" ]; then
+            echo "Tag says $version but $dir/package.json says $actual"; exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check:private
+      - run: npm run typecheck --workspace "${{ steps.tag.outputs.dir }}"
+      - run: npm test --workspace "${{ steps.tag.outputs.dir }}"
+      - run: npm run build --workspace "${{ steps.tag.outputs.dir }}"
+      - run: npm run check:package --workspace "${{ steps.tag.outputs.dir }}"
+      - run: npm publish --workspace "${{ steps.tag.outputs.dir }}" --access public

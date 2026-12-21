@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quantqbit-patterns"
+version = "0.1.0"
+description = "Find candlestick, chart and harmonic patterns in OHLC candles, with the exact points to draw them."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "QuantQbit" }]
+keywords = ["candlestick", "chart patterns", "harmonic patterns", "technical analysis", "ohlc", "trading"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Typing :: Typed",
+]
+dependencies = ["numpy>=1.23"]
+
+[project.optional-dependencies]
+# Needed only for MultiTimeframeAutoSR (multi-timeframe support and resistance).
+sr = ["pandas>=1.5"]
+dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4.20", "pandas>=1.5", "build>=1.2"]
+
+[project.urls]
+Homepage = "https://github.com/quantqbit/quantqbit-oss"
+Source = "https://github.com/quantqbit/quantqbit-oss/tree/main/libs/patterns/python"
+Issues = "https://github.com/quantqbit/quantqbit-oss/issues"
+Changelog = "https://github.com/quantqbit/quantqbit-oss/blob/main/libs/patterns/python/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quantqbit_patterns"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E9", "F", "W6", "I001"]
+# The detectors use l/h/o/c as low/high/open/close throughout.
+ignore = ["E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/quantqbit_patterns/__init__.py" = ["F401"]

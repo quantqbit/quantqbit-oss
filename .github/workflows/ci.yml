@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  javascript:
+    name: JavaScript (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      # lint, types, tests, build, package checks and the safety check, for every package under libs/*/js
+      - run: npm run check
+
+  browser:
+    name: Demo in a real browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: |
+            examples/demo/test-results
+            examples/demo/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  find-python:
+    name: Find Python packages
+    runs-on: ubuntu-latest
+    outputs:
+      dirs: ${{ steps.find.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        # Every folder libs/<name>/python is a package. A new one needs no change here.
+        run: python3 -c "import glob, json; print('dirs=' + json.dumps(sorted(glob.glob('libs/*/python'))))" >> "$GITHUB_OUTPUT"
+
+  python:
+    name: Python ${{ matrix.python }} (${{ matrix.dir }})
+    needs: find-python
+    if: needs.find-python.outputs.dirs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJson(needs.find-python.outputs.dirs) }}
+        python: ['3.10', '3.11', '3.12', '3.13']
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.dir }}/pyproject.toml
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest
+      - name: Shared sample files are up to date
+        # Checked on one Python version, the one the files are made with.
+        if: matrix.python == '3.11' && hashFiles(format('{0}/../spec/make_samples.py', matrix.dir)) != ''
+        run: python ../spec/make_samples.py --check
+      - name: Package builds
+        if: matrix.python == '3.12'
+        run: python -m build

@@ -1,0 +1,45 @@
+{
+  "name": "quantqbit-oss",
+  "private": true,
+  "description": "Open-source libraries from QuantQbit. One folder per library under libs/.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "workspaces": [
+    "libs/*/js",
+    "examples/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "check:packages": "npm run check:package --workspaces --if-present",
+    "check:dist": "node tools/check-dist-loads.mjs",
+    "check:private": "node tools/check-no-private.mjs",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run check:packages && npm run check:dist && npm run check:private",
+    "demo": "npm run dev --workspace examples/demo",
+    "test:browser": "npm run test:browser --workspace examples/demo",
+    "new-lib": "node tools/new-lib.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.49.0",
+    "@types/react": "^18.3.12",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "jsdom": "^25.0.1",
+    "lightweight-charts": "^5.0.8",
+    "publint": "^0.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

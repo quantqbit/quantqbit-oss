@@ -1,0 +1,47 @@
+/** Inline styles for the chart's wrapper elements, for one resolved theme. */
+export function createPanelStyles(theme) {
+  return {
+    container: {
+      position: 'relative',
+      width: '100%',
+      margin: 0,
+      padding: 0,
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden',
+      boxSizing: 'border-box',
+      outline: 'none',
+      backgroundColor: theme.background,
+      flex: 1,
+      minHeight: 0,
+    },
+    legend: {
+      position: 'absolute',
+      top: 8,
+      left: 8,
+      zIndex: 10,
+      backgroundColor: theme.panelBackground,
+      borderRadius: 4,
+      padding: '6px 12px',
+      fontSize: 12,
+      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+      border: `1px solid ${theme.panelBorder}`,
+      display: 'none',
+      gap: 12,
+      alignItems: 'center',
+      pointerEvents: 'none',
+    },
+    canvas: {
+      width: '100%',
+      height: '100%',
+      margin: 0,
+      padding: 0,
+      border: 'none',
+      flex: 1,
+      minHeight: 0,
+      overflow: 'hidden',
+      boxSizing: 'border-box',
+      position: 'relative',
+    },
+  };
+}

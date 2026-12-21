@@ -1,0 +1,883 @@
+{
+ "candles": [
+  {
+   "close": 114.2,
+   "high": 115.0,
+   "low": 113.0,
+   "open": 114.0,
+   "time": 1700000000,
+   "volume": 10000.0
+  },
+  {
+   "close": 112.43,
+   "high": 113.23,
+   "low": 111.23,
+   "open": 112.23,
+   "time": 1700086400,
+   "volume": 10000.0
+  },
+  {
+   "close": 110.78,
+   "high": 111.58,
+   "low": 109.58,
+   "open": 110.58,
+   "time": 1700172800,
+   "volume": 10000.0
+  },
+  {
+   "close": 109.24,
+   "high": 110.04,
+   "low": 108.04,
+   "open": 109.04,
+   "time": 1700259200,
+   "volume": 10000.0
+  },
+  {
+   "close": 107.83,
+   "high": 108.63,
+   "low": 106.63,
+   "open": 107.63,
+   "time": 1700345600,
+   "volume": 10000.0
+  },
+  {
+   "close": 106.53,
+   "high": 107.33,
+   "low": 105.33,
+   "open": 106.33,
+   "time": 1700432000,
+   "volume": 10000.0
+  },
+  {
+   "close": 105.34,
+   "high": 106.14,
+   "low": 104.14,
+   "open": 105.14,
+   "time": 1700518400,
+   "volume": 10000.0
+  },
+  {
+   "close": 104.28,
+   "high": 105.08,
+   "low": 103.08,
+   "open": 104.08,
+   "time": 1700604800,
+   "volume": 10000.0
+  },
+  {
+   "close": 103.33,
+   "high": 104.13,
+   "low": 102.13,
+   "open": 103.13,
+   "time": 1700691200,
+   "volume": 10000.0
+  },
+  {
+   "close": 102.5,
+   "high": 103.3,
+   "low": 101.3,
+   "open": 102.3,
+   "time": 1700777600,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.79,
+   "high": 102.59,
+   "low": 100.59,
+   "open": 101.59,
+   "time": 1700864000,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.2,
+   "high": 102.0,
+   "low": 100.0,
+   "open": 101.0,
+   "time": 1700950400,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.72,
+   "high": 101.52,
+   "low": 99.52,
+   "open": 100.52,
+   "time": 1701036800,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.36,
+   "high": 101.16,
+   "low": 99.16,
+   "open": 100.16,
+   "time": 1701123200,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.12,
+   "high": 100.92,
+   "low": 98.92,
+   "open": 99.92,
+   "time": 1701209600,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.0,
+   "high": 100.8,
+   "low": 98.8,
+   "open": 99.8,
+   "time": 1701296000,
+   "volume": 10000.0
+  },
+  {
+   "close": 99.99,
+   "high": 100.79,
+   "low": 98.79,
+   "open": 99.79,
+   "time": 1701382400,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.1,
+   "high": 100.9,
+   "low": 98.9,
+   "open": 99.9,
+   "time": 1701468800,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.33,
+   "high": 101.13,
+   "low": 99.13,
+   "open": 100.13,
+   "time": 1701555200,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.68,
+   "high": 101.48,
+   "low": 99.48,
+   "open": 100.48,
+   "time": 1701641600,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.14,
+   "high": 101.94,
+   "low": 99.94,
+   "open": 100.94,
+   "time": 1701728000,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.72,
+   "high": 102.52,
+   "low": 100.52,
+   "open": 101.52,
+   "time": 1701814400,
+   "volume": 10000.0
+  },
+  {
+   "close": 102.42,
+   "high": 103.22,
+   "low": 101.22,
+   "open": 102.22,
+   "time": 1701900800,
+   "volume": 10000.0
+  },
+  {
+   "close": 103.24,
+   "high": 104.04,
+   "low": 102.04,
+   "open": 103.04,
+   "time": 1701987200,
+   "volume": 10000.0
+  },
+  {
+   "close": 104.17,
+   "high": 104.97,
+   "low": 102.97,
+   "open": 103.97,
+   "time": 1702073600,
+   "volume": 10000.0
+  },
+  {
+   "close": 105.22,
+   "high": 106.02,
+   "low": 104.02,
+   "open": 105.02,
+   "time": 1702160000,
+   "volume": 10000.0
+  },
+  {
+   "close": 106.39,
+   "high": 107.19,
+   "low": 105.19,
+   "open": 106.19,
+   "time": 1702246400,
+   "volume": 10000.0
+  },
+  {
+   "close": 107.68,
+   "high": 108.48,
+   "low": 106.48,
+   "open": 107.48,
+   "time": 1702332800,
+   "volume": 10000.0
+  },
+  {
+   "close": 109.08,
+   "high": 109.88,
+   "low": 107.88,
+   "open": 108.88,
+   "time": 1702419200,
+   "volume": 10000.0
+  },
+  {
+   "close": 110.6,
+   "high": 111.4,
+   "low": 109.4,
+   "open": 110.4,
+   "time": 1702505600,
+   "volume": 10000.0
+  },
+  {
+   "close": 112.24,
+   "high": 113.04,
+   "low": 111.04,
+   "open": 112.04,
+   "time": 1702592000,
+   "volume": 10000.0
+  },
+  {
+   "close": 114.0,
+   "high": 114.8,
+   "low": 112.8,
+   "open": 113.8,
+   "time": 1702678400,
+   "volume": 10000.0
+  },
+  {
+   "close": 115.87,
+   "high": 116.67,
+   "low": 114.67,
+   "open": 115.67,
+   "time": 1702764800,
+   "volume": 10000.0
+  },
+  {
+   "close": 117.86,
+   "high": 118.66,
+   "low": 116.66,
+   "open": 117.66,
+   "time": 1702851200,
+   "volume": 10000.0
+  },
+  {
+   "close": 119.97,
+   "high": 120.77,
+   "low": 118.77,
+   "open": 119.77,
+   "time": 1702937600,
+   "volume": 10000.0
+  },
+  {
+   "close": 122.2,
+   "high": 123.0,
+   "low": 121.0,
+   "open": 122.0,
+   "time": 1703024000,
+   "volume": 10000.0
+  }
+ ],
+ "expected_kind": "curve",
+ "name": "curve",
+ "report": {
+  "candle_patterns": [
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 0,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700000000,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 1,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700086400,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 2,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700172800,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 3,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700259200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 4,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700345600,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 5,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700432000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 6,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700518400,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 7,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700604800,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 8,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700691200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 9,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700777600,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 10,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700864000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 11,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700950400,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 12,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701036800,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 13,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701123200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 14,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701209600,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 15,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701296000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 16,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701382400,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 17,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701468800,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 18,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701555200,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 19,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701641600,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 20,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701728000,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 21,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701814400,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 22,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701900800,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 23,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1701987200,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 24,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702073600,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 25,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702160000,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 26,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702246400,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 27,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702332800,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 28,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702419200,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 29,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702505600,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 30,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702592000,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 31,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702678400,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 32,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702764800,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 33,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702851200,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 34,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1702937600,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 35,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1703024000,
+    "trend_context": "uptrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   }
+  ],
+  "candles_count": 36,
+  "chart_patterns": [
+   {
+    "breakout_index": 35,
+    "breakout_kind": "classic",
+    "breakout_time": 1703024000,
+    "confidence": 0.78,
+    "description": "Bullish Ascending Scallop J-bowl continuation",
+    "end_index": 35,
+    "end_time": 1703024000,
+    "entry_price": 122.2,
+    "geometry": {
+     "curve_points": [
+      [
+       1700000000,
+       113.0
+      ],
+      [
+       1700345600,
+       106.63
+      ],
+      [
+       1700777600,
+       101.3
+      ],
+      [
+       1701123200,
+       99.16
+      ],
+      [
+       1701555200,
+       99.13
+      ],
+      [
+       1701900800,
+       101.22
+      ],
+      [
+       1702246400,
+       105.19
+      ],
+      [
+       1702678400,
+       112.8
+      ],
+      [
+       1703024000,
+       121.0
+      ]
+     ],
+     "kind": "curve",
+     "rim": [
+      [
+       1700000000,
+       115.0
+      ],
+      [
+       1703024000,
+       115.0
+      ]
+     ],
+     "unit": "time"
+    },
+    "is_fresh_breakout": false,
+    "name": "ascending_scallop",
+    "neckline": null,
+    "pattern_type": "continuation",
+    "resistance": 115.0,
+    "retest_entry": 115.0,
+    "signal": "bullish",
+    "start_index": 0,
+    "start_time": 1700000000,
+    "status": "breakout",
+    "stop_loss": 98.79,
+    "support": 98.79,
+    "target": 139.21
+   }
+  ],
+  "first_time": 1700000000,
+  "format": "quantqbit-patterns/1",
+  "last_time": 1703024000
+ }
+}

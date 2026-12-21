@@ -1,0 +1,970 @@
+{
+ "candles": [
+  {
+   "close": 88.0,
+   "high": 88.6,
+   "low": 87.4,
+   "open": 88.0,
+   "time": 1700000000,
+   "volume": 10000.0
+  },
+  {
+   "close": 90.2,
+   "high": 90.8,
+   "low": 87.4,
+   "open": 88.0,
+   "time": 1700086400,
+   "volume": 10000.0
+  },
+  {
+   "close": 92.4,
+   "high": 93.0,
+   "low": 89.6,
+   "open": 90.2,
+   "time": 1700172800,
+   "volume": 10000.0
+  },
+  {
+   "close": 94.6,
+   "high": 95.2,
+   "low": 91.8,
+   "open": 92.4,
+   "time": 1700259200,
+   "volume": 10000.0
+  },
+  {
+   "close": 96.8,
+   "high": 97.4,
+   "low": 94.0,
+   "open": 94.6,
+   "time": 1700345600,
+   "volume": 10000.0
+  },
+  {
+   "close": 99.0,
+   "high": 99.6,
+   "low": 96.2,
+   "open": 96.8,
+   "time": 1700432000,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.2,
+   "high": 101.8,
+   "low": 98.4,
+   "open": 99.0,
+   "time": 1700518400,
+   "volume": 10000.0
+  },
+  {
+   "close": 103.4,
+   "high": 104.0,
+   "low": 100.6,
+   "open": 101.2,
+   "time": 1700604800,
+   "volume": 10000.0
+  },
+  {
+   "close": 105.6,
+   "high": 106.2,
+   "low": 102.8,
+   "open": 103.4,
+   "time": 1700691200,
+   "volume": 10000.0
+  },
+  {
+   "close": 107.8,
+   "high": 108.4,
+   "low": 105.0,
+   "open": 105.6,
+   "time": 1700777600,
+   "volume": 10000.0
+  },
+  {
+   "close": 110.0,
+   "high": 110.0,
+   "low": 107.2,
+   "open": 107.8,
+   "time": 1700864000,
+   "volume": 10000.0
+  },
+  {
+   "close": 108.78,
+   "high": 110.6,
+   "low": 108.18,
+   "open": 110.0,
+   "time": 1700950400,
+   "volume": 10000.0
+  },
+  {
+   "close": 107.56,
+   "high": 109.38,
+   "low": 106.96,
+   "open": 108.78,
+   "time": 1701036800,
+   "volume": 10000.0
+  },
+  {
+   "close": 106.33,
+   "high": 108.16,
+   "low": 105.73,
+   "open": 107.56,
+   "time": 1701123200,
+   "volume": 10000.0
+  },
+  {
+   "close": 105.11,
+   "high": 106.93,
+   "low": 104.51,
+   "open": 106.33,
+   "time": 1701209600,
+   "volume": 10000.0
+  },
+  {
+   "close": 103.89,
+   "high": 105.71,
+   "low": 103.29,
+   "open": 105.11,
+   "time": 1701296000,
+   "volume": 10000.0
+  },
+  {
+   "close": 102.67,
+   "high": 104.49,
+   "low": 102.07,
+   "open": 103.89,
+   "time": 1701382400,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.44,
+   "high": 103.27,
+   "low": 100.84,
+   "open": 102.67,
+   "time": 1701468800,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.22,
+   "high": 102.04,
+   "low": 99.62,
+   "open": 101.44,
+   "time": 1701555200,
+   "volume": 10000.0
+  },
+  {
+   "close": 99.0,
+   "high": 100.82,
+   "low": 99.0,
+   "open": 100.22,
+   "time": 1701641600,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.24,
+   "high": 100.84,
+   "low": 98.4,
+   "open": 99.0,
+   "time": 1701728000,
+   "volume": 10000.0
+  },
+  {
+   "close": 101.49,
+   "high": 102.09,
+   "low": 99.64,
+   "open": 100.24,
+   "time": 1701814400,
+   "volume": 10000.0
+  },
+  {
+   "close": 102.73,
+   "high": 103.33,
+   "low": 100.89,
+   "open": 101.49,
+   "time": 1701900800,
+   "volume": 10000.0
+  },
+  {
+   "close": 103.98,
+   "high": 104.58,
+   "low": 102.13,
+   "open": 102.73,
+   "time": 1701987200,
+   "volume": 10000.0
+  },
+  {
+   "close": 105.22,
+   "high": 105.82,
+   "low": 103.38,
+   "open": 103.98,
+   "time": 1702073600,
+   "volume": 10000.0
+  },
+  {
+   "close": 106.47,
+   "high": 107.07,
+   "low": 104.62,
+   "open": 105.22,
+   "time": 1702160000,
+   "volume": 10000.0
+  },
+  {
+   "close": 107.71,
+   "high": 108.31,
+   "low": 105.87,
+   "open": 106.47,
+   "time": 1702246400,
+   "volume": 10000.0
+  },
+  {
+   "close": 108.96,
+   "high": 109.56,
+   "low": 107.11,
+   "open": 107.71,
+   "time": 1702332800,
+   "volume": 10000.0
+  },
+  {
+   "close": 110.2,
+   "high": 110.2,
+   "low": 108.36,
+   "open": 108.96,
+   "time": 1702419200,
+   "volume": 10000.0
+  },
+  {
+   "close": 108.3,
+   "high": 110.8,
+   "low": 107.7,
+   "open": 110.2,
+   "time": 1702505600,
+   "volume": 10000.0
+  },
+  {
+   "close": 106.4,
+   "high": 108.9,
+   "low": 105.8,
+   "open": 108.3,
+   "time": 1702592000,
+   "volume": 10000.0
+  },
+  {
+   "close": 104.5,
+   "high": 107.0,
+   "low": 103.9,
+   "open": 106.4,
+   "time": 1702678400,
+   "volume": 10000.0
+  },
+  {
+   "close": 102.6,
+   "high": 105.1,
+   "low": 102.0,
+   "open": 104.5,
+   "time": 1702764800,
+   "volume": 10000.0
+  },
+  {
+   "close": 100.7,
+   "high": 103.2,
+   "low": 100.1,
+   "open": 102.6,
+   "time": 1702851200,
+   "volume": 10000.0
+  },
+  {
+   "close": 98.8,
+   "high": 101.3,
+   "low": 98.2,
+   "open": 100.7,
+   "time": 1702937600,
+   "volume": 10000.0
+  },
+  {
+   "close": 96.9,
+   "high": 99.4,
+   "low": 96.3,
+   "open": 98.8,
+   "time": 1703024000,
+   "volume": 10000.0
+  },
+  {
+   "close": 95.0,
+   "high": 97.5,
+   "low": 94.4,
+   "open": 96.9,
+   "time": 1703110400,
+   "volume": 10000.0
+  },
+  {
+   "close": 94.5,
+   "high": 95.6,
+   "low": 93.9,
+   "open": 95.0,
+   "time": 1703196800,
+   "volume": 10000.0
+  },
+  {
+   "close": 94.0,
+   "high": 95.1,
+   "low": 93.4,
+   "open": 94.5,
+   "time": 1703283200,
+   "volume": 10000.0
+  },
+  {
+   "close": 93.5,
+   "high": 94.6,
+   "low": 92.9,
+   "open": 94.0,
+   "time": 1703369600,
+   "volume": 10000.0
+  },
+  {
+   "close": 93.0,
+   "high": 94.1,
+   "low": 92.4,
+   "open": 93.5,
+   "time": 1703456000,
+   "volume": 10000.0
+  }
+ ],
+ "expected_kind": "pivots",
+ "name": "pivots",
+ "report": {
+  "candle_patterns": [
+   {
+    "candles_involved": 1,
+    "confidence": 0.54,
+    "description": "Indecision candle - watch for breakout direction",
+    "entry_price": null,
+    "index": 0,
+    "name": "doji",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1700000000,
+    "trend_context": "neutral",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 94.6,
+    "index": 3,
+    "name": "three_white_soldiers",
+    "stop_loss": 87.4,
+    "target": 103.24,
+    "timestamp": 1700259200,
+    "trend_context": "neutral",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 96.8,
+    "index": 4,
+    "name": "three_white_soldiers",
+    "stop_loss": 89.6,
+    "target": 105.44,
+    "timestamp": 1700345600,
+    "trend_context": "neutral",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 99.0,
+    "index": 5,
+    "name": "three_white_soldiers",
+    "stop_loss": 91.8,
+    "target": 107.64,
+    "timestamp": 1700432000,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 101.2,
+    "index": 6,
+    "name": "three_white_soldiers",
+    "stop_loss": 94.0,
+    "target": 109.84,
+    "timestamp": 1700518400,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 103.4,
+    "index": 7,
+    "name": "three_white_soldiers",
+    "stop_loss": 96.2,
+    "target": 112.04,
+    "timestamp": 1700604800,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 105.6,
+    "index": 8,
+    "name": "three_white_soldiers",
+    "stop_loss": 98.4,
+    "target": 114.24,
+    "timestamp": 1700691200,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 107.8,
+    "index": 9,
+    "name": "three_white_soldiers",
+    "stop_loss": 100.6,
+    "target": 116.44,
+    "timestamp": 1700777600,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 110.0,
+    "index": 10,
+    "name": "three_white_soldiers",
+    "stop_loss": 102.8,
+    "target": 118.64,
+    "timestamp": 1700864000,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 2,
+    "confidence": 0.66,
+    "description": "Inside-body reversal setup (Harami)",
+    "entry_price": 108.78,
+    "index": 11,
+    "name": "bearish_harami",
+    "stop_loss": 110.0,
+    "target": 106.95,
+    "timestamp": 1700950400,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 2,
+    "confidence": 0.74,
+    "description": "Deep counter-trend body penetration past midpoint",
+    "entry_price": 108.78,
+    "index": 11,
+    "name": "dark_cloud_cover",
+    "stop_loss": 110.6,
+    "target": 106.05,
+    "timestamp": 1700950400,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.76,
+    "description": "Confirmed Harami breakout (Three Inside)",
+    "entry_price": 107.56,
+    "index": 12,
+    "name": "three_inside_down",
+    "stop_loss": 110.6,
+    "target": 103.0,
+    "timestamp": 1701036800,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 106.33,
+    "index": 13,
+    "name": "three_black_crows",
+    "stop_loss": 110.6,
+    "target": 101.21,
+    "timestamp": 1701123200,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 103.89,
+    "index": 15,
+    "name": "three_black_crows",
+    "stop_loss": 108.16,
+    "target": 98.77,
+    "timestamp": 1701296000,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 102.67,
+    "index": 16,
+    "name": "three_black_crows",
+    "stop_loss": 106.93,
+    "target": 97.56,
+    "timestamp": 1701382400,
+    "trend_context": "neutral",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 101.44,
+    "index": 17,
+    "name": "three_black_crows",
+    "stop_loss": 105.71,
+    "target": 96.32,
+    "timestamp": 1701468800,
+    "trend_context": "downtrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 100.22,
+    "index": 18,
+    "name": "three_black_crows",
+    "stop_loss": 104.49,
+    "target": 95.1,
+    "timestamp": 1701555200,
+    "trend_context": "downtrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 99.0,
+    "index": 19,
+    "name": "three_black_crows",
+    "stop_loss": 103.27,
+    "target": 93.88,
+    "timestamp": 1701641600,
+    "trend_context": "downtrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 102.73,
+    "index": 22,
+    "name": "three_white_soldiers",
+    "stop_loss": 98.4,
+    "target": 107.93,
+    "timestamp": 1701900800,
+    "trend_context": "downtrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 103.98,
+    "index": 23,
+    "name": "three_white_soldiers",
+    "stop_loss": 99.64,
+    "target": 109.19,
+    "timestamp": 1701987200,
+    "trend_context": "downtrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 105.22,
+    "index": 24,
+    "name": "three_white_soldiers",
+    "stop_loss": 100.89,
+    "target": 110.42,
+    "timestamp": 1702073600,
+    "trend_context": "neutral",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 106.47,
+    "index": 25,
+    "name": "three_white_soldiers",
+    "stop_loss": 102.13,
+    "target": 111.68,
+    "timestamp": 1702160000,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 107.71,
+    "index": 26,
+    "name": "three_white_soldiers",
+    "stop_loss": 103.38,
+    "target": 112.91,
+    "timestamp": 1702246400,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 108.96,
+    "index": 27,
+    "name": "three_white_soldiers",
+    "stop_loss": 104.62,
+    "target": 114.17,
+    "timestamp": 1702332800,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 110.2,
+    "index": 28,
+    "name": "three_white_soldiers",
+    "stop_loss": 105.87,
+    "target": 115.4,
+    "timestamp": 1702419200,
+    "trend_context": "uptrend",
+    "type": "bullish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 2,
+    "confidence": 0.842,
+    "description": "Strong two-candle engulfing reversal",
+    "entry_price": 108.3,
+    "index": 29,
+    "name": "bearish_engulfing",
+    "stop_loss": 110.8,
+    "target": 104.55,
+    "timestamp": 1702505600,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.83,
+    "description": "Confirmed Engulfing reversal (Three Outside)",
+    "entry_price": 106.4,
+    "index": 30,
+    "name": "three_outside_down",
+    "stop_loss": 110.8,
+    "target": 99.8,
+    "timestamp": 1702592000,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 104.5,
+    "index": 31,
+    "name": "three_black_crows",
+    "stop_loss": 110.8,
+    "target": 96.94,
+    "timestamp": 1702678400,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 102.6,
+    "index": 32,
+    "name": "three_black_crows",
+    "stop_loss": 108.9,
+    "target": 95.04,
+    "timestamp": 1702764800,
+    "trend_context": "uptrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 100.7,
+    "index": 33,
+    "name": "three_black_crows",
+    "stop_loss": 107.0,
+    "target": 93.14,
+    "timestamp": 1702851200,
+    "trend_context": "neutral",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 98.8,
+    "index": 34,
+    "name": "three_black_crows",
+    "stop_loss": 105.1,
+    "target": 91.24,
+    "timestamp": 1702937600,
+    "trend_context": "downtrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 96.9,
+    "index": 35,
+    "name": "three_black_crows",
+    "stop_loss": 103.2,
+    "target": 89.34,
+    "timestamp": 1703024000,
+    "trend_context": "downtrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 3,
+    "confidence": 0.84,
+    "description": "Three consecutive strong directional candles",
+    "entry_price": 95.0,
+    "index": 36,
+    "name": "three_black_crows",
+    "stop_loss": 101.3,
+    "target": 87.44,
+    "timestamp": 1703110400,
+    "trend_context": "downtrend",
+    "type": "bearish",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 37,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1703196800,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 38,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1703283200,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 39,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1703369600,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   },
+   {
+    "candles_involved": 1,
+    "confidence": 0.5,
+    "description": "Balanced wicks and small body indicating indecision",
+    "entry_price": null,
+    "index": 40,
+    "name": "spinning_top",
+    "stop_loss": null,
+    "target": null,
+    "timestamp": 1703456000,
+    "trend_context": "downtrend",
+    "type": "neutral",
+    "volume_confirmed": false
+   }
+  ],
+  "candles_count": 41,
+  "chart_patterns": [
+   {
+    "breakout_index": 25,
+    "breakout_kind": "classic",
+    "breakout_time": 1702160000,
+    "confidence": 0.802,
+    "description": "Bullish flag after strong upward impulse",
+    "end_index": 25,
+    "end_time": 1702160000,
+    "entry_price": 106.47,
+    "geometry": {
+     "kind": "channel",
+     "lower": [
+      [
+       1700864000,
+       106.47
+      ],
+      [
+       1702160000,
+       98.59
+      ]
+     ],
+     "pole": [
+      [
+       1700000000,
+       87.4
+      ],
+      [
+       1700864000,
+       110.0
+      ]
+     ],
+     "unit": "time",
+     "upper": [
+      [
+       1700864000,
+       108.96
+      ],
+      [
+       1702160000,
+       100.91
+      ]
+     ]
+    },
+    "is_fresh_breakout": true,
+    "name": "bullish_flag",
+    "neckline": null,
+    "pattern_type": "continuation",
+    "resistance": 105.82,
+    "retest_entry": 105.82,
+    "signal": "bullish",
+    "start_index": 10,
+    "start_time": 1700864000,
+    "status": "breakout",
+    "stop_loss": 98.4,
+    "support": 98.4,
+    "target": 127.82
+   },
+   {
+    "breakout_index": 40,
+    "breakout_kind": "classic",
+    "breakout_time": 1703456000,
+    "confidence": 0.718,
+    "description": "Double top reversal with validated valley depth",
+    "end_index": 40,
+    "end_time": 1703456000,
+    "entry_price": 93.0,
+    "geometry": {
+     "kind": "pivots",
+     "neckline": [
+      [
+       1700950400,
+       98.4
+      ],
+      [
+       1703456000,
+       98.4
+      ]
+     ],
+     "pivots": [
+      [
+       1700950400,
+       110.6
+      ],
+      [
+       1701728000,
+       98.4
+      ],
+      [
+       1702505600,
+       110.8
+      ]
+     ],
+     "unit": "time"
+    },
+    "is_fresh_breakout": false,
+    "name": "double_top",
+    "neckline": 98.4,
+    "pattern_type": "reversal",
+    "resistance": 110.7,
+    "retest_entry": 98.4,
+    "signal": "bearish",
+    "start_index": 11,
+    "start_time": 1700950400,
+    "status": "breakout",
+    "stop_loss": 104.55,
+    "support": null,
+    "target": 86.1
+   }
+  ],
+  "first_time": 1700000000,
+  "format": "quantqbit-patterns/1",
+  "last_time": 1703456000
+ }
+}

@@ -1,0 +1,25 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+test-results/
+playwright-report/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Keep these even when a parent repository ignores them.
+!/docs/
+!/package-lock.json

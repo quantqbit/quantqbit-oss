@@ -1,0 +1,59 @@
+{
+  "name": "@quantqbit/pattern-overlays",
+  "version": "0.1.0",
+  "description": "Draw chart patterns (triangles, head and shoulders, harmonics, cup and handle, ...) on a Lightweight Charts series.",
+  "license": "MIT",
+  "author": "QuantQbit",
+  "keywords": [
+    "lightweight-charts",
+    "chart patterns",
+    "candlestick patterns",
+    "harmonic patterns",
+    "technical analysis",
+    "series primitive",
+    "trading"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quantqbit/quantqbit-oss.git",
+    "directory": "libs/patterns/js"
+  },
+  "homepage": "https://github.com/quantqbit/quantqbit-oss/tree/main/libs/patterns/js#readme",
+  "bugs": "https://github.com/quantqbit/quantqbit-oss/issues",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && node ../../../tools/copy-types.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:package": "publint --strict"
+  },
+  "peerDependencies": {
+    "lightweight-charts": "^5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
