@@ -69,6 +69,7 @@ npm can only be told to trust a workflow for a package that already exists. So t
    npm publish --workspace libs/chart/js --access public
    npm publish --workspace libs/patterns/js --access public
    ```
+   Each package builds itself just before it is packed (the `prepack` script), so a publish cannot go out without the built files. If the build fails, the publish stops.
 3. For each package on npmjs.com: Settings → Trusted Publisher → GitHub Actions:
    - Organization or user: `quantqbit`
    - Repository: `quantqbit-oss`
