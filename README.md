@@ -18,14 +18,16 @@ your candles ──► quantqbit-patterns (Python) ──► report (JSON) ─�
 
 ## Try it
 
+**Live demo:** https://quantqbit.github.io/quantqbit-oss/ shows the chart with every pattern shape drawn on made-up prices. Nothing to install.
+
+To run the same demo on your own machine:
+
 ```bash
 git clone https://github.com/quantqbit/quantqbit-oss.git
 cd quantqbit-oss
 npm ci
 npm run demo        # opens the demo on http://localhost:4173
 ```
-
-The demo shows the chart with every pattern shape drawn on made-up prices.
 
 ## Please read before you use this with money
 
