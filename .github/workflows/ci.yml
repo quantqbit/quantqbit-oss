@@ -21,8 +21,8 @@ jobs:
       matrix:
         node: [20, 22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -34,15 +34,15 @@ jobs:
     name: Demo in a real browser
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: browser-test-results
@@ -58,7 +58,7 @@ jobs:
     outputs:
       dirs: ${{ steps.find.outputs.dirs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: find
         # Every folder libs/<name>/python is a package. A new one needs no change here.
         run: python3 -c "import glob, json; print('dirs=' + json.dumps(sorted(glob.glob('libs/*/python'))))" >> "$GITHUB_OUTPUT"
@@ -77,8 +77,8 @@ jobs:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -89,8 +89,13 @@ jobs:
       - run: pytest
       - name: Shared sample files are up to date
         # Checked on one Python version, the one the files are made with.
-        if: matrix.python == '3.11' && hashFiles(format('{0}/../spec/make_samples.py', matrix.dir)) != ''
-        run: python ../spec/make_samples.py --check
+        if: matrix.python == '3.11'
+        run: |
+          if [ -f ../spec/make_samples.py ]; then
+            python ../spec/make_samples.py --check
+          else
+            echo "This library has no shared sample files."
+          fi
       - name: Package builds
         if: matrix.python == '3.12'
         run: python -m build
