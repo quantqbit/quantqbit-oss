@@ -72,6 +72,8 @@ export interface ChartTheme {
   valueAreaHigh: string;
   valueAreaLow: string;
   pointOfControl: string;
+  /** The small mark beside the busiest volume-profile bar. Falls back to `pointOfControl`. */
+  profilePointOfControl?: string;
   /** "r, g, b" */
   profileBuy: string;
   /** "r, g, b" */
@@ -164,6 +166,54 @@ export interface Tick {
 
 // ── The component ─────────────────────────────────────────────────────────────────────────
 
+/** One row of the built-in tooltip. */
+export interface TooltipRow {
+  text: string;
+  color?: string;
+  note?: string | number | Node | null;
+}
+
+/** What `renderTooltip` receives for the bar under the pointer. */
+export interface TooltipInfo {
+  /** Time of the bar under the pointer. */
+  time: Time | undefined;
+  /** Pointer position inside the chart, in CSS pixels. */
+  point: { x: number; y: number };
+  title: string;
+  chartType: string;
+  /** True when the main series draws Heikin-Ashi candles. */
+  heikinAshi: boolean;
+  /** The main series (from `data`): what is drawn there, and the real candle. Null when there is no point here. */
+  main: { drawn: Record<string, unknown>; bar: Candle | Point | null } | null;
+  /** Every entry of `series` that has a point here, in the order they were declared. */
+  series: Array<{
+    id: string;
+    label: string;
+    type: string;
+    /** What is drawn (Heikin-Ashi values for a Heikin-Ashi candle series). */
+    drawn: Record<string, unknown>;
+    /** The real candle, for candle series. */
+    bar: Candle | null;
+    /** The number the built-in row shows: the real close, or the point's value. */
+    value: number | undefined;
+  }>;
+  /** What `tooltipAnnotation` returned for this time, if it is set. */
+  note: string | number | Node | null | undefined;
+  /** The rows the chart would show by itself. */
+  rows: TooltipRow[];
+  theme: ChartTheme;
+}
+
+/** What `renderLegend` receives. */
+export interface LegendInfo {
+  /** The real candle under the pointer. */
+  bar: Candle;
+  heikinAshi: boolean;
+  theme: ChartTheme;
+  /** The chart's price format. */
+  format: (value: number) => string;
+}
+
 export interface ChartProps {
   /** Candles (or points, for a line chart) of the main series. Leave out to use only `series`. */
   data?: Array<Candle | Point> | null;
@@ -203,8 +253,12 @@ export interface ChartProps {
   overlayBars?: Candle[] | null;
   /** Number of newest candles Fibonacci looks at. Defaults to 66. */
   fibonacciLookback?: number;
+  /** Your own Fibonacci levels (ratio, colour, label) in place of the built-in seven. */
+  fibonacciLevels?: FibLevel[] | null;
   /** Number of newest candles the volume profile looks at. Defaults to 55. */
   volumeProfileLookback?: number;
+  /** Your own number format for the volume written on the volume-profile bars. */
+  volumeProfileFormat?: ((volume: number) => string) | null;
   verticalLines?: VerticalLine[] | null;
   markers?: ChartMarker[] | null;
   /** How far a marker may be moved to sit on a candle. Defaults to one candle. */
@@ -219,6 +273,20 @@ export interface ChartProps {
   showLegend?: boolean;
   /** Extra text (or an element) shown in brackets after the price in the tooltip. */
   tooltipAnnotation?: ((time: Time | undefined) => string | number | Node | null | undefined) | null;
+  /**
+   * Build the tooltip content yourself. Return an element or a string (shown as text) to
+   * replace the built-in rows, `false` to hide the tooltip, or nothing to keep the built-in rows.
+   * The chart still shows, hides and places the box.
+   */
+  renderTooltip?: ((info: TooltipInfo) => Node | string | false | null | undefined) | null;
+  /**
+   * Build the open/high/low/close legend yourself. Same return rules as `renderTooltip`.
+   */
+  renderLegend?: ((info: LegendInfo) => Node | string | false | null | undefined) | null;
+  /** CSS properties laid over the tooltip box (for example `{ background, color, border }`). */
+  tooltipStyle?: Partial<CSSStyleDeclaration> | null;
+  /** CSS properties laid over the legend box. */
+  legendStyle?: CSSProperties | null;
   /** true for Q / V / F, or your own keys. Off by default. Works only while the chart has focus. */
   keyboardShortcuts?: boolean | { fullscreen?: string; volumeProfile?: string; fibonacci?: string };
   /** Compare the big data props by identity instead of by a few sampled bars. */

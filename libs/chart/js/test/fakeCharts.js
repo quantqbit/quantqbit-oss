@@ -2,11 +2,13 @@
 // jsdom has no canvas, so the real library cannot run in these tests; the browser test in
 // examples/demo covers real drawing.
 
-export const state = { charts: [], markerLayers: [] };
+// `visibleRange`: the time range the fake time scale says is on screen (none by default)
+export const state = { charts: [], markerLayers: [], visibleRange: null };
 
 export const reset = () => {
   state.charts = [];
   state.markerLayers = [];
+  state.visibleRange = null;
 };
 
 const makeSeries = (chart, type, options, pane) => {
@@ -55,7 +57,7 @@ export const createChart = (container, options) => {
     setVisibleLogicalRange: (range) => { chart.lastRange = range; },
     fitContent: () => { chart.fitCalls += 1; },
     getVisibleLogicalRange: () => null,
-    getVisibleRange: () => null,
+    getVisibleRange: () => state.visibleRange,
     scrollPosition: () => 0,
     scrollToPosition: () => {},
     scrollToRealTime: () => {},

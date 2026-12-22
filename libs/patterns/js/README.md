@@ -67,6 +67,7 @@ The drawing layer. Attach it with `series.attachPrimitive(layer)`.
 | `fontFamily` | `sans-serif` | Font of all labels. |
 | `labelBackground` | dark | Background of the label. |
 | `futureGraceBars` | `5` | A shape whose newest point lies more than this many candles past the last candle is not drawn. `null` turns the check off. |
+| `futureGraceSeconds` | `null` | The same check in seconds. When set, it is used in place of `futureGraceBars`, so the allowance does not grow with the candle size. |
 | `renderers` | `{}` | Your own drawing functions by shape `kind` (see below). |
 
 ### `candlePatternsToMarkers(candlePatterns, options)`
@@ -127,7 +128,7 @@ const layer = new PatternShapesPrimitive(shapes, {
 });
 ```
 
-`tools` gives you the canvas context, `timeToX`, `priceToY`, `toCoords`, `addLabel` and the pixel ratios.
+`tools` gives you the canvas context, `timeToX`, `priceToY`, `toCoords`, `addLabel` and the pixel ratios. It also carries the chart's `timeScale` and the `series`, for the rare case the helpers do not cover. Those two work in CSS pixels, so multiply by `tools.hpr` or `tools.vpr` before drawing.
 
 ## Good to know
 

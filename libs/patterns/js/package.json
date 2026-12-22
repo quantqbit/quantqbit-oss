@@ -1,6 +1,6 @@
 {
   "name": "@quantqbit/pattern-overlays",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Draw chart patterns (triangles, head and shoulders, harmonics, cup and handle, ...) on a Lightweight Charts series.",
   "license": "MIT",
   "author": "QuantQbit",

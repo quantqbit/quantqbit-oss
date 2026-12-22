@@ -191,6 +191,52 @@ Define a format function outside your component (or with `useCallback`), so it i
 
 `THEMES.dark` and `THEMES.light` list every colour you can set.
 
+## Your own tooltip and legend
+
+The chart shows a tooltip beside the pointer and an open/high/low/close legend in the top-left corner. Both can be replaced.
+
+```jsx
+<Chart
+  data={candles}
+  series={{ oi: { type: 'line', label: 'Open interest', data: openInterest } }}
+  renderTooltip={({ title, main, series }) => {
+    if (!main) return false;                      // no tooltip here
+    const box = document.createElement('div');
+    box.textContent = `${title}  close ${main.bar.close}  OI ${series[0]?.value ?? '-'}`;
+    return box;
+  }}
+  renderLegend={({ bar, format }) => `Close ${format(bar.close)}`}
+  tooltipStyle={{ background: '#ffffff', color: '#000000', width: '200px' }}
+  legendStyle={{ top: 20 }}
+/>
+```
+
+What the function returns decides what is shown:
+
+| You return | What the chart shows |
+|---|---|
+| An element | That element, as it is. |
+| A string | That text. It is shown as text and never run as markup. |
+| `false` | Nothing. The box is hidden for this bar. |
+| Nothing (`undefined` or `null`) | The chart's own rows. |
+
+`renderTooltip` receives one object:
+
+| Field | What it holds |
+|---|---|
+| `time` | Time of the bar under the pointer. |
+| `point` | Pointer position inside the chart, in CSS pixels. |
+| `title`, `chartType`, `heikinAshi` | What the chart was given. |
+| `main` | For the main series: `drawn` (what is on screen) and `bar` (the real candle). `null` when the main series has no point here. |
+| `series` | One entry per extra series with a point here: `id`, `label`, `type`, `drawn`, `bar`, `value`. |
+| `note` | What `tooltipAnnotation` returned for this time. |
+| `rows` | The rows the chart would show by itself (`text`, `color`, `note`). |
+| `theme` | The colours in use. |
+
+`renderLegend` receives `{ bar, heikinAshi, theme, format }`. `bar` is the real candle and `format` writes a price the way the chart does.
+
+Both functions run on every pointer move, so keep them quick. If one throws, the chart reports it through `onError` and shows its own rows.
+
 ## All props
 
 | Prop | Default | What it does |
@@ -209,7 +255,9 @@ Define a format function outside your component (or with `useCallback`), so it i
 | `showVolume` | `false` | Volume bars along the bottom of the price pane. |
 | `showEMA`, `emaPeriod`, `emaData` | `false`, `21`, – | A moving average of closes, or your own points in `emaData`. |
 | `showFibonacci`, `fibonacciLookback` | `false`, `66` | Fibonacci levels between the lowest low and highest high of the newest candles. |
+| `fibonacciLevels` | the seven usual levels | `[{ level, color, label }]`: your own Fibonacci ratios, colours and labels. |
 | `showVolumeProfile`, `volumeProfileLookback` | `false`, `55` | Volume at each price for the newest candles, with value area and point of control. Needs candles with `volume`. |
+| `volumeProfileFormat` | – | `(volume) => text`: your own number format for the volume written on the profile bars. |
 | `overlayBars` | – | Candles to work those four out from, used in full, when they should differ from `data`. |
 | `verticalLines` | – | `[{ time, color, label }]`: dashed vertical lines, drawn at times that have a candle. |
 | `markers`, `markerSnapSeconds`, `markerSnapMode` | –, one candle, `'floor'` | See "Markers". |
@@ -217,6 +265,9 @@ Define a format function outside your component (or with `useCallback`), so it i
 | `paneStretch` | – | Relative pane heights, e.g. `[6, 1.5]`. |
 | `showTooltip`, `showLegend` | `true`, `true` | The floating tooltip, and the open/high/low/close line at the top left. |
 | `tooltipAnnotation` | – | `(time) => text or element`, shown in brackets after the price in the tooltip. |
+| `renderTooltip` | – | `(info) => element or text`: build the tooltip content yourself. See "Your own tooltip and legend". |
+| `renderLegend` | – | `(info) => element or text`: build the open/high/low/close legend yourself. |
+| `tooltipStyle`, `legendStyle` | – | CSS properties laid over the tooltip box and the legend box. |
 | `keyboardShortcuts` | `false` | `true` turns on Q (fullscreen), V (volume profile), F (Fibonacci). Pass `{ fullscreen, volumeProfile, fibonacci }` to change keys. They work only while the chart has focus. |
 | `strictDataCompare` | `false` | See "How the chart notices new data". |
 | `loadMoreThreshold` | `50` | How close (in candles) to an edge the view must come before more data is asked for. |

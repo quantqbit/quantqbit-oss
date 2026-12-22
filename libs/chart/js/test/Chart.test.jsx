@@ -337,6 +337,23 @@ describe('Chart', () => {
       expect(lines.map((s) => s.options.title)).toEqual(expect.arrayContaining(['VAH', 'VAL', 'POC']));
       const [main] = seriesOfType('Candlestick');
       expect(main.primitives.some((p) => typeof p.setData === 'function')).toBe(true);
+      // The volume profile writes its numbers the built-in way unless it is given another
+      const profile = main.primitives.find((p) => typeof p.setData === 'function');
+      expect(profile._options.formatVolume(1500)).toBe('1.5K');
+      await render(<Chart data={many} showVolume showEMA emaPeriod={5} showFibonacci showVolumeProfile volumeProfileFormat={(v) => `${v} lots`} />);
+      expect(main.primitives.find((p) => typeof p.setData === 'function')._options.formatVolume(1500)).toBe('1500 lots');
+
+      // Own Fibonacci levels replace the built-in seven
+      const levels = [{ level: 0, color: '#111111', label: 'Low' }, { level: 1, color: '#222222', label: 'High' }];
+      await render(<Chart data={many} showFibonacci fibonacciLevels={levels} />);
+      const fibLines = seriesOfType('Line').filter((s) => ['Low', 'High'].includes(s.options.title));
+      expect(fibLines.map((s) => s.options.color)).toEqual(['#111111', '#222222']);
+      expect(seriesOfType('Line').some((s) => /%$/.test(s.options.title))).toBe(false);
+
+      // The mark beside the busiest profile bar can have its own colour
+      await render(<Chart data={many} showVolumeProfile theme={{ base: 'dark', profilePointOfControl: '#abcdef' }} />);
+      const themed = seriesOfType('Candlestick')[0].primitives.find((p) => typeof p.setData === 'function');
+      expect(themed._options.pocColor).toBe('#abcdef');
 
       await render(<Chart data={many} />);
       expect(seriesOfType('Histogram')).toHaveLength(0);
@@ -408,6 +425,107 @@ describe('Chart', () => {
       expect(host.querySelector('[data-qq-chart-tooltip]').style.display).toBe('none');
       expect(host.querySelector('[data-qq-chart-legend]').style.display).toBe('none');
     });
+
+    test('renderTooltip is told what is under the pointer and its text replaces the built-in rows', async () => {
+      const seen = [];
+      const series = { oi: { type: 'line', data: [{ time: 120, value: 5 }], label: 'Open interest' } };
+      const own = (info) => { seen.push(info); return `mine ${info.series[0].value}`; };
+      await render(<Chart data={bars} title="ACME" series={series} renderTooltip={own} tooltipAnnotation={() => 'note'} />);
+      const [main] = seriesOfType('Candlestick');
+      const [line] = seriesOfType('Line');
+      hover(120, [[main, main.points[1]], [line, { time: 120, value: 5 }]]);
+      const tooltip = host.querySelector('[data-qq-chart-tooltip]');
+      expect(tooltip.style.display).toBe('block');
+      expect(tooltip.textContent).toBe('mine 5');
+      const [info] = seen;
+      expect(info.time).toBe(120);
+      expect(info.title).toBe('ACME');
+      expect(info.heikinAshi).toBe(false);
+      expect(info.main.bar.close).toBe(11);
+      expect(info.series).toEqual([expect.objectContaining({ id: 'oi', label: 'Open interest', type: 'line', value: 5 })]);
+      expect(info.note).toBe('note');
+      expect(info.rows.map((row) => row.text)).toEqual(expect.arrayContaining(['ACME', 'C: 11.00', 'Open interest: 5.00']));
+      expect(info.theme.up).toBeTruthy();
+    });
+
+    test('renderTooltip may return an element, nothing (built-in rows stay) or false (no tooltip)', async () => {
+      const box = document.createElement('i');
+      box.textContent = 'own box';
+      let answer = box;
+      await render(<Chart data={bars} title="ACME" renderTooltip={() => answer} />);
+      const [main] = seriesOfType('Candlestick');
+      const tooltip = host.querySelector('[data-qq-chart-tooltip]');
+
+      hover(120, [[main, main.points[1]]]);
+      expect(tooltip.querySelector('i').textContent).toBe('own box');
+      expect(tooltip.textContent).not.toContain('ACME');
+
+      answer = undefined;
+      hover(120, [[main, main.points[1]]]);
+      expect(tooltip.querySelector('i')).toBeNull();
+      expect(tooltip.textContent).toContain('C: 11.00');
+
+      answer = false;
+      hover(120, [[main, main.points[1]]]);
+      expect(tooltip.style.display).toBe('none');
+
+      answer = '<img src=x onerror="window.hacked = true">';
+      hover(120, [[main, main.points[1]]]);
+      expect(tooltip.querySelector('img')).toBeNull();
+      expect(tooltip.textContent).toBe(answer);
+    });
+
+    test('a renderTooltip that throws is reported and the built-in rows are shown', async () => {
+      const errors = [];
+      const broken = () => { throw new Error('boom'); };
+      await render(<Chart data={bars} renderTooltip={broken} onError={(error, where) => errors.push([error.message, where])} />);
+      const [main] = seriesOfType('Candlestick');
+      hover(120, [[main, main.points[1]]]);
+      expect(errors).toEqual([['boom', 'renderTooltip']]);
+      expect(host.querySelector('[data-qq-chart-tooltip]').textContent).toContain('C: 11.00');
+    });
+
+    test('renderLegend replaces the legend, keeps it, or hides it', async () => {
+      const seen = [];
+      let answer = 'my legend';
+      await render(<Chart data={bars} renderLegend={(info) => { seen.push(info); return answer; }} />);
+      const [main] = seriesOfType('Candlestick');
+      const legend = host.querySelector('[data-qq-chart-legend]');
+
+      hover(120, [[main, main.points[1]]]);
+      expect(legend.textContent).toBe('my legend');
+      expect(legend.style.display).toBe('flex');
+      expect(seen[0].bar.close).toBe(11);
+      expect(seen[0].heikinAshi).toBe(false);
+      expect(seen[0].format(11)).toBe('11.00');
+
+      answer = null;
+      hover(120, [[main, main.points[1]]]);
+      expect(legend.textContent).toContain('C 11.00');
+
+      answer = false;
+      hover(120, [[main, main.points[1]]]);
+      expect(legend.style.display).toBe('none');
+    });
+
+    test('tooltipStyle and legendStyle lay your own CSS over the two boxes', async () => {
+      await render(
+        <Chart
+          data={bars}
+          tooltipStyle={{ color: 'rgb(1, 2, 3)', width: '200px' }}
+          legendStyle={{ top: 20, color: 'rgb(4, 5, 6)' }}
+        />,
+      );
+      const [main] = seriesOfType('Candlestick');
+      hover(120, [[main, main.points[1]]]);
+      const tooltip = host.querySelector('[data-qq-chart-tooltip]');
+      expect(tooltip.style.color).toBe('rgb(1, 2, 3)');
+      expect(tooltip.style.width).toBe('200px');
+      expect(tooltip.style.display).toBe('block');
+      const legend = host.querySelector('[data-qq-chart-legend]');
+      expect(legend.style.top).toBe('20px');
+      expect(legend.style.color).toBe('rgb(4, 5, 6)');
+    });
   });
 
   describe('keys and clicks', () => {
@@ -454,6 +572,28 @@ describe('Chart', () => {
       expect(second).toHaveBeenCalledTimes(1);
       expect(state.charts).toHaveLength(1);
     });
+  });
+
+  test('the days on screen are reported once the first candles are drawn', async () => {
+    vi.useFakeTimers();
+    try {
+      const onVisibleDatesChange = vi.fn();
+      const twoDays = [candle(utc(2026, 0, 5, 4), 10), candle(utc(2026, 0, 5, 5), 11), candle(utc(2026, 0, 6, 4), 12)];
+      state.visibleRange = { from: twoDays[0].time, to: twoDays[2].time };
+      await render(<Chart data={twoDays} timeframe="1hour" timeZone="UTC" onVisibleDatesChange={onVisibleDatesChange} />);
+      expect(onVisibleDatesChange).not.toHaveBeenCalled();
+      act(() => { vi.advanceTimersByTime(300); });
+      expect(onVisibleDatesChange).toHaveBeenCalledTimes(1);
+      expect(onVisibleDatesChange).toHaveBeenCalledWith(['2026-01-05', '2026-01-06']);
+
+      // An empty chart has no days to report
+      onVisibleDatesChange.mockClear();
+      await render(<Chart key="empty" data={[]} timeframe="1hour" timeZone="UTC" onVisibleDatesChange={onVisibleDatesChange} />);
+      act(() => { vi.advanceTimersByTime(300); });
+      expect(onVisibleDatesChange).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test('an unknown time zone is reported and the chart falls back to UTC', async () => {

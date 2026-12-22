@@ -15,6 +15,11 @@ export const DEFAULT_DRAW_OPTIONS = {
    * `null` turns the check off.
    */
   futureGraceBars: 5,
+  /**
+   * The same check counted in seconds instead of bars. When set (a number), it is used
+   * in place of `futureGraceBars`. Useful when the allowance must not grow with the candle size.
+   */
+  futureGraceSeconds: null,
   /** Extra drawing functions by shape `kind`: `(shape, tools) => void`. */
   renderers: {},
 };
@@ -41,9 +46,11 @@ export function drawShapes(scope, env, shapes, userOptions = {}) {
   const resolveTimeX = createTimeToXResolver(timeScale, series);
   const barTimes = extractSortedBarTimes(series);
   const lastBarTime = barTimes.length > 0 ? barTimes[barTimes.length - 1] : null;
-  const futureLimit = lastBarTime != null && options.futureGraceBars != null
-    ? lastBarTime + options.futureGraceBars * estimateBarStepSec(barTimes)
-    : null;
+  let futureLimit = null;
+  if (lastBarTime != null) {
+    if (Number.isFinite(options.futureGraceSeconds)) futureLimit = lastBarTime + options.futureGraceSeconds;
+    else if (options.futureGraceBars != null) futureLimit = lastBarTime + options.futureGraceBars * estimateBarStepSec(barTimes);
+  }
 
   /** time -> x in bitmap pixels, or null when it cannot be placed. */
   const timeToX = (time) => {
@@ -74,6 +81,8 @@ export function drawShapes(scope, env, shapes, userOptions = {}) {
     ctx, hpr, vpr, bitmapSize, timeToX, priceToY, toCoords, addLabel,
     visibleRange: { from: visFrom, to: visTo },
     lastBarTime,
+    timeScale,
+    series,
     options,
   };
 

@@ -2,7 +2,20 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/). Versions follow [Semantic Versioning](https://semver.org/). While the version starts with `0.`, a minor version may change the API.
 
-## Unreleased
+## 0.2.0
+
+Everything here is optional. A chart that does not use the new props looks and works as in 0.1.0.
+
+- `renderTooltip`: build the tooltip content yourself. It receives the bar under the pointer, every series value, the note and the built-in rows.
+- `renderLegend`: build the open/high/low/close legend yourself.
+- `tooltipStyle` and `legendStyle`: CSS laid over the two boxes.
+- `volumeProfileFormat`: your own number format for the text on the volume-profile bars.
+- `fibonacciLevels`: your own Fibonacci ratios, colours and labels.
+- Theme colour `profilePointOfControl`: the small mark beside the busiest volume-profile bar. It falls back to `pointOfControl`.
+
+One fix changes when a callback is called:
+
+- `onVisibleDatesChange` now also reports once right after the first candles are drawn. Before, the first report came only after the user scrolled or the data changed.
 
 ## 0.1.0
 

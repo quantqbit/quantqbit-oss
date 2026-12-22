@@ -51,7 +51,7 @@ export function styleTooltip(node, theme) {
  * @param {HTMLElement} node
  * @param {Array<{ text: string, color?: string, note?: string | number | Node | null }>} rows
  */
-export function renderTooltip(node, rows) {
+export function fillTooltip(node, rows) {
   clearNode(node);
   rows.forEach(({ text, color, note }) => {
     const row = document.createElement('div');
@@ -85,7 +85,7 @@ export function placeTooltip(node, container, point) {
  * Fills the open / high / low / close legend at the top-left of the chart.
  * Pass a null candle to hide it.
  */
-export function renderLegend(node, candle, { theme, format, prefix }) {
+export function fillLegend(node, candle, { theme, format, prefix }) {
   if (!node) return;
   if (!candle) {
     node.style.display = 'none';

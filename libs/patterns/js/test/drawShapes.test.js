@@ -55,6 +55,10 @@ describe('drawShapes', () => {
     expect(count(draw([future]), 'stroke')).toBe(0);
     expect(count(draw([future], { futureGraceBars: null }), 'stroke')).toBeGreaterThan(0);
     expect(count(draw([future], { futureGraceBars: 20 }), 'stroke')).toBeGreaterThan(0);
+    // A limit in seconds wins over the limit in candles
+    expect(count(draw([future], { futureGraceSeconds: 3600 }), 'stroke')).toBeGreaterThan(0);
+    expect(count(draw([future], { futureGraceSeconds: 60, futureGraceBars: 20 }), 'stroke')).toBe(0);
+    expect(count(draw([future], { futureGraceSeconds: 0, futureGraceBars: null }), 'stroke')).toBe(0);
   });
 
   test('skips a shape when one of its prices cannot be placed', () => {
@@ -93,6 +97,8 @@ describe('drawShapes', () => {
       renderers: {
         note: (shape, tools) => {
           seen.push(shape.text);
+          expect(typeof tools.timeScale.timeToCoordinate).toBe('function');
+          expect(typeof tools.series.priceToCoordinate).toBe('function');
           tools.addLabel({ text: shape.text, color: '#fff', anchorX: tools.timeToX(shape.points[0].time), anchorY: tools.priceToY(shape.points[0].price) });
         },
       },

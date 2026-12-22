@@ -54,6 +54,12 @@ export function Example() {
       showEMA
       keyboardShortcuts={{ fullscreen: 'x' }}
       tooltipAnnotation={(time) => (time ? 'note' : null)}
+      renderTooltip={({ main, series: extra, rows, title }) => (main ? `${title} ${extra.length} ${rows.length}` : false)}
+      renderLegend={({ bar, format }) => `C ${format(bar.close)}`}
+      tooltipStyle={{ background: '#fff', width: '200px' }}
+      legendStyle={{ top: 20 }}
+      volumeProfileFormat={(volume) => `${Math.round(volume / 1000)}K`}
+      fibonacciLevels={[{ level: 0, color: '#888', label: 'Low' }, { level: 1, color: '#888', label: 'High' }]}
       onChartClick={({ price }) => price.toFixed(2)}
       onVisibleDatesChange={(dates) => dates.join(',')}
       onError={(error, where) => [error, where]}

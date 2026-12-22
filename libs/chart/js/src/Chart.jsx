@@ -10,7 +10,7 @@ import {
 } from 'lightweight-charts';
 
 import { createPanelStyles } from './dom/styles.js';
-import { createTooltip, placeTooltip, renderLegend, renderTooltip, styleTooltip } from './dom/panels.js';
+import { clearNode, createTooltip, fillLegend, fillTooltip, placeTooltip, styleTooltip } from './dom/panels.js';
 import { formatCompact, formatValue, resolveFormatter } from './format/numbers.js';
 import { deepEqual, useStableDeepValue, useStableList } from './hooks/useStableDeepValue.js';
 import { computeEMA } from './indicators/ema.js';
@@ -105,6 +105,17 @@ const readSeriesData = (series) => {
 };
 
 /**
+ * Puts the caller's own content (from `renderTooltip` / `renderLegend`) into a panel.
+ * A string is shown as text, never as markup. An element is placed as it is.
+ */
+const showOwnContent = (node, content, display) => {
+  clearNode(node);
+  if (typeof Node !== 'undefined' && content instanceof Node) node.appendChild(content);
+  else node.textContent = String(content);
+  node.style.display = display;
+};
+
+/**
  * Chart - a React chart on top of TradingView's Lightweight Charts.
  *
  * See the README for the full list of props and the methods on the ref.
@@ -133,7 +144,9 @@ const Chart = forwardRef(function Chart({
   emaData: emaDataProp = null,
   overlayBars: overlayBarsProp = null,
   fibonacciLookback = 66,
+  fibonacciLevels: fibonacciLevelsProp = null,
   volumeProfileLookback = 55,
+  volumeProfileFormat = null,
   verticalLines: verticalLinesProp = null,
   markers: markersProp = null,
   markerSnapSeconds = null,
@@ -143,6 +156,10 @@ const Chart = forwardRef(function Chart({
   showTooltip = true,
   showLegend = true,
   tooltipAnnotation = null,
+  renderTooltip = null,
+  renderLegend = null,
+  tooltipStyle = null,
+  legendStyle = null,
   keyboardShortcuts = false,
   strictDataCompare = false,
   loadMoreThreshold = 50,
@@ -171,6 +188,7 @@ const Chart = forwardRef(function Chart({
   const markers = useStableDeepValue(markersProp);
   const paneStretch = useStableDeepValue(paneStretchProp);
   const priceLineOptions = useStableDeepValue(priceLineOptionsProp);
+  const fibonacciLevels = useStableDeepValue(fibonacciLevelsProp);
   const primitives = useStableList(primitivesProp);
   const stableTheme = useStableDeepValue(themeProp);
   const theme = useMemo(() => resolveTheme(stableTheme), [stableTheme]);
@@ -259,6 +277,10 @@ const Chart = forwardRef(function Chart({
     showTooltip,
     showLegend,
     tooltipAnnotation,
+    renderTooltip,
+    renderLegend,
+    tooltipStyle,
+    volumeProfileFormat,
     loadMoreThreshold,
     onDataUpdate,
     onChartClick,
@@ -696,7 +718,7 @@ const Chart = forwardRef(function Chart({
       const outside = !param.point || param.point.x < 0 || param.point.y < 0;
       if (outside) {
         tooltip.style.display = 'none';
-        renderLegend(legendRef.current, null, {});
+        fillLegend(legendRef.current, null, {});
         return;
       }
 
@@ -708,11 +730,23 @@ const Chart = forwardRef(function Chart({
         : null;
 
       if (now.showLegend && now.isOhlcChart && realBar && Number.isFinite(realBar.open)) {
-        renderLegend(legendRef.current, realBar, {
-          theme: now.theme,
-          format: formatPrice,
-          prefix: now.isHeikinAshi ? 'Price' : '',
-        });
+        let ownLegend;
+        if (typeof now.renderLegend === 'function') {
+          try {
+            ownLegend = now.renderLegend({ bar: realBar, heikinAshi: now.isHeikinAshi, theme: now.theme, format: formatPrice });
+          } catch (error) { reportError('renderLegend', error); }
+        }
+        if (ownLegend === false) {
+          fillLegend(legendRef.current, null, {});
+        } else if (ownLegend != null && legendRef.current) {
+          showOwnContent(legendRef.current, ownLegend, 'flex');
+        } else {
+          fillLegend(legendRef.current, realBar, {
+            theme: now.theme,
+            format: formatPrice,
+            prefix: now.isHeikinAshi ? 'Price' : '',
+          });
+        }
       }
 
       if (!now.showTooltip) {
@@ -726,11 +760,13 @@ const Chart = forwardRef(function Chart({
       }
       const noteHostId = pickMainRef(refs)?.id;
       const rows = [];
+      const seen = { main: null, series: [] };
       if (now.title) rows.push({ text: String(now.title), color: now.theme.accent });
 
       if (mainRef) {
         const drawn = param.seriesData.get(mainRef.series);
         if (drawn) {
+          seen.main = { drawn, bar: realBar };
           if (now.isHeikinAshi) {
             // The candles drawn are Heikin-Ashi; the real close is shown too
             rows.push({ text: `HA O: ${formatPrice(drawn.open)}` });
@@ -758,17 +794,37 @@ const Chart = forwardRef(function Chart({
           ? seriesRef.candles?.[findByTime(seriesRef.candles, param.time)]
           : null;
         const value = real?.close ?? drawn.value ?? drawn.close;
+        seen.series.push({ id: seriesRef.id, label: seriesRef.label, type: seriesRef.type, drawn, bar: real || null, value });
         rows.push({
           text: `${seriesRef.label}: ${formatValue(value, seriesRef.format)}`,
           note: seriesRef.id === noteHostId ? note : null,
         });
       });
 
-      if (rows.length === 0) {
+      let ownTooltip;
+      if (typeof now.renderTooltip === 'function') {
+        try {
+          ownTooltip = now.renderTooltip({
+            time: param.time,
+            point: param.point,
+            title: now.title,
+            chartType: now.chartType,
+            heikinAshi: now.isHeikinAshi,
+            main: seen.main,
+            series: seen.series,
+            note,
+            rows,
+            theme: now.theme,
+          });
+        } catch (error) { reportError('renderTooltip', error); }
+      }
+      if (ownTooltip === false || (ownTooltip == null && rows.length === 0)) {
         tooltip.style.display = 'none';
         return;
       }
-      renderTooltip(tooltip, rows);
+      if (ownTooltip != null) showOwnContent(tooltip, ownTooltip, 'block');
+      else fillTooltip(tooltip, rows);
+      if (now.tooltipStyle) Object.assign(tooltip.style, now.tooltipStyle);
       tooltip.style.display = 'block';
       placeTooltip(tooltip, container, param.point);
     };
@@ -1138,8 +1194,14 @@ const Chart = forwardRef(function Chart({
     if (!chart || isDisposedRef.current) return;
     const mainRef = seriesRefs.current.main;
     if (!mainRef?.series) return;
-    // The chart was just built from this very list: nothing to apply
-    if (dataAppliedRef.current.chart === chart && dataAppliedRef.current.data === data) return;
+    // The chart was just built from this very list: nothing to apply. The days on screen are
+    // still reported, so the first report does not wait for the user to scroll.
+    if (dataAppliedRef.current.chart === chart && dataAppliedRef.current.data === data) {
+      if (data && data.length > 0 && typeof scheduleVisibleDatesEmitRef.current === 'function') {
+        scheduleVisibleDatesEmitRef.current();
+      }
+      return;
+    }
     dataAppliedRef.current = { chart, data };
 
     // An empty list clears the chart, so the next live price starts a fresh run of candles
@@ -1345,7 +1407,9 @@ const Chart = forwardRef(function Chart({
     };
 
     if (showFib) {
-      const fib = computeFibonacci(hasOverlayBars ? bars : bars.slice(-Math.max(2, fibonacciLookback)));
+      const fibBars = hasOverlayBars ? bars : bars.slice(-Math.max(2, fibonacciLookback));
+      const ownLevels = Array.isArray(fibonacciLevels) && fibonacciLevels.length > 0;
+      const fib = ownLevels ? computeFibonacci(fibBars, fibonacciLevels) : computeFibonacci(fibBars);
       if (fib) {
         fib.levels.forEach(({ color, label, price }) => {
           addLevelLine(fibSeriesRef.current, {
@@ -1367,9 +1431,14 @@ const Chart = forwardRef(function Chart({
             const primitive = new VolumeProfilePrimitive({
               buyColor: theme.profileBuy,
               sellColor: theme.profileSell,
-              pocColor: theme.pointOfControl,
+              pocColor: theme.profilePointOfControl || theme.pointOfControl,
               textColor: theme.profileText,
-              formatVolume: resolveFormatter(priceFormat === 'indian' ? 'indian' : 'compact') || formatCompact,
+              // Read at draw time, so a new function on every render does not rebuild the layers
+              formatVolume: (value) => {
+                const own = latest.current.volumeProfileFormat;
+                if (typeof own === 'function') return own(value);
+                return (resolveFormatter(priceFormat === 'indian' ? 'indian' : 'compact') || formatCompact)(value);
+              },
             });
             mainSeries.attachPrimitive(primitive);
             primitive.setData(profile);
@@ -1439,7 +1508,7 @@ const Chart = forwardRef(function Chart({
       emaSeriesRef.current = null;
     }
   }, [showFib, showVP, showVolume, showEMA, emaPeriod, emaData, overlayBars, data, isOhlcChart, seriesConfig,
-    fibonacciLookback, volumeProfileLookback, theme, priceFormat, chartGeneration, reportError]);
+    fibonacciLookback, fibonacciLevels, volumeProfileLookback, theme, priceFormat, chartGeneration, reportError]);
 
   // ── Vertical lines ──────────────────────────────────────────────────────────────────────
 
@@ -1553,7 +1622,9 @@ const Chart = forwardRef(function Chart({
       data-qq-chart=""
       style={{ ...styles.container, height: isFullscreen ? '100vh' : '100%', ...containerStyle }}
     >
-      {isOhlcChart && showLegend && <div ref={legendRef} data-qq-chart-legend="" style={styles.legend} />}
+      {isOhlcChart && showLegend && (
+        <div ref={legendRef} data-qq-chart-legend="" style={legendStyle ? { ...styles.legend, ...legendStyle } : styles.legend} />
+      )}
       <div ref={chartContainerRef} data-qq-chart-canvas="" style={styles.canvas} />
     </div>
   );

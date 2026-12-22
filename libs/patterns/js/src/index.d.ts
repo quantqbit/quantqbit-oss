@@ -88,6 +88,9 @@ export interface DrawTools {
   addLabel(label: PendingLabel): void;
   visibleRange: { from: number | null; to: number | null };
   lastBarTime: number | null;
+  /** The chart's time scale and the series the shapes belong to, for anything the helpers do not cover. They work in CSS pixels. */
+  timeScale: ITimeScaleApi<Time>;
+  series: ISeriesApi<SeriesType, Time>;
   options: Required<DrawOptions>;
 }
 
@@ -107,6 +110,11 @@ export interface DrawOptions {
    * candle is not drawn. `null` turns the check off. Default 5.
    */
   futureGraceBars?: number | null;
+  /**
+   * The same check in seconds. When set, it is used in place of `futureGraceBars`.
+   * Default `null` (count in bars).
+   */
+  futureGraceSeconds?: number | null;
   /** Extra drawing functions by shape `kind`. */
   renderers?: Record<string, ShapeRenderer>;
 }
