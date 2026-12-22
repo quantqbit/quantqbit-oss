@@ -315,6 +315,32 @@ describe('Chart', () => {
       expect(onLine.markers).toEqual([{ time: 120, text: 'other' }]);
     });
 
+    test('markers of a series are placed when every series has its points', async () => {
+      // The first line has fewer times than the second, like a thinly traded option
+      const series = {
+        thin: { type: 'line', data: [{ time: 60, value: 1 }, { time: 180, value: 2 }], markers: [{ time: 180, text: 'thin' }] },
+        full: {
+          type: 'line',
+          data: [60, 90, 120, 150, 180].map((time) => ({ time, value: 5 })),
+          markers: [{ time: 150, text: 'full' }],
+        },
+      };
+      await render(<Chart series={series} />);
+      const live = state.markerLayers.filter((l) => !l.detached);
+      expect(live.map((l) => l.markers[0].text).sort()).toEqual(['full', 'thin']);
+      live.forEach((layer) => expect(layer.countedOn).toBe(5));
+    });
+
+    test('markers of a series are counted again when the candles change', async () => {
+      const series = { other: { type: 'line', priceScale: 'left', data: bars.map((b) => ({ time: b.time, value: b.close })), markers: [{ time: 120, text: 'other' }] } };
+      await render(<Chart data={bars} series={series} />);
+      const [layer] = state.markerLayers.filter((l) => !l.detached);
+      expect(layer.countedOn).toBe(3);
+      await render(<Chart data={[...bars, candle(90, 10), candle(150, 11)]} series={series} />);
+      expect(layer.detached).toBe(false);
+      expect(layer.countedOn).toBe(5);
+    });
+
     test('the current price line follows the price and can be turned off', async () => {
       await render(<Chart data={bars} currentPrice={12.5} />);
       const [main] = seriesOfType('Candlestick');

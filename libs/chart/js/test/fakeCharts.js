@@ -11,6 +11,16 @@ export const reset = () => {
   state.visibleRange = null;
 };
 
+// Like the real library, a marker layer counts the times on the time axis when it is made, when
+// its own series gets points and when its markers are set. It is not told when another series
+// changes the axis. `countedOn` is the number of times the axis held at the last count.
+const axisTimes = (chart) => new Set(chart.series.flatMap((s) => s.points.map((p) => p.time))).size;
+const recount = (chart, series) => {
+  state.markerLayers.forEach((layer) => {
+    if (layer.series === series && !layer.detached) layer.countedOn = axisTimes(chart);
+  });
+};
+
 const makeSeries = (chart, type, options, pane) => {
   const series = {
     type,
@@ -21,14 +31,19 @@ const makeSeries = (chart, type, options, pane) => {
     primitives: [],
     priceLines: [],
     removed: false,
-    setData(points) { series.points = points.map((p) => ({ ...p })); },
+    setData(points) {
+      series.points = points.map((p) => ({ ...p }));
+      recount(chart, series);
+    },
     data() { return series.points; },
+    axisTimes: () => axisTimes(chart),
     update(point) {
       series.updates.push({ ...point });
       const last = series.points[series.points.length - 1];
       if (last && point.time < last.time) throw new Error('Cannot update oldest data');
       if (last && last.time === point.time) series.points[series.points.length - 1] = { ...point };
       else series.points.push({ ...point });
+      recount(chart, series);
     },
     applyOptions(next) { Object.assign(series.options, next); },
     attachPrimitive(primitive) {
@@ -99,7 +114,18 @@ export const createChart = (container, options) => {
 };
 
 export const createSeriesMarkers = (series, markers, options) => {
-  const layer = { series, markers, options, detached: false, detach() { layer.detached = true; } };
+  const layer = {
+    series,
+    markers,
+    options,
+    detached: false,
+    countedOn: series.axisTimes(),
+    detach() { layer.detached = true; },
+    setMarkers(next) {
+      layer.markers = next;
+      layer.countedOn = series.axisTimes();
+    },
+  };
   state.markerLayers.push(layer);
   return layer;
 };

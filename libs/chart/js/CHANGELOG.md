@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/). Versions follow [Semantic Versioning](https://semver.org/). While the version starts with `0.`, a minor version may change the API.
 
+## 0.2.1
+
+One fix:
+
+- Markers given with a series (`series.<id>.markers`) could sit at the wrong time when another series had more times, for example a thinly traded option beside a busy one. They are now placed after every series has its points, and placed again when the main candles change.
+
 ## 0.2.0
 
 Everything here is optional. A chart that does not use the new props looks and works as in 0.1.0.

@@ -394,7 +394,19 @@ const Chart = forwardRef(function Chart({
       try { seriesRef.markersPrimitive.detach(); } catch (_) { /* already gone */ }
       seriesRef.markersPrimitive = null;
     }
+    if (seriesRef) seriesRef.markerList = null;
   };
+
+  // Has the marker layer of each series count its candles again. Needed after the main candles
+  // changed the times on the time axis: the layers are not told about that by themselves.
+  const recountSeriesMarkers = () => {
+    Object.values(seriesRefs.current).forEach((seriesRef) => {
+      if (!seriesRef.markersPrimitive || !seriesRef.markerList) return;
+      try { seriesRef.markersPrimitive.setMarkers(seriesRef.markerList); } catch (_) { /* layer already gone */ }
+    });
+  };
+  const recountSeriesMarkersRef = useRef(recountSeriesMarkers);
+  recountSeriesMarkersRef.current = recountSeriesMarkers;
 
   const removeConfiguredSeries = (chart, id) => {
     const seriesRef = seriesRefs.current[id];
@@ -518,13 +530,23 @@ const Chart = forwardRef(function Chart({
       }
 
       detachSeriesMarkers(seriesRef);
-      if (Array.isArray(cfg.markers) && cfg.markers.length > 0) {
-        try {
-          const aligned = alignMarkersToSeriesData(cfg.markers, readSeriesData(seriesRef.series));
-          if (aligned.length > 0) seriesRef.markersPrimitive = createSeriesMarkers(seriesRef.series, aligned);
-        } catch (error) {
-          reportError('markers', error);
+    });
+
+    // Markers of each series. A marker layer counts candles from the left edge when it is made,
+    // and is not told when another series adds times in between. So the layers are made only
+    // now, when the time axis holds the times of every series.
+    wanted.forEach((id) => {
+      const cfg = config[id];
+      const seriesRef = seriesRefs.current[id];
+      if (!seriesRef || !Array.isArray(cfg.markers) || cfg.markers.length === 0) return;
+      try {
+        const aligned = alignMarkersToSeriesData(cfg.markers, readSeriesData(seriesRef.series));
+        if (aligned.length > 0) {
+          seriesRef.markersPrimitive = createSeriesMarkers(seriesRef.series, aligned);
+          seriesRef.markerList = aligned;
         }
+      } catch (error) {
+        reportError('markers', error);
       }
     });
 
@@ -1210,6 +1232,7 @@ const Chart = forwardRef(function Chart({
       dataRef.current = [];
       currentBarRef.current = null;
       haPrevRef.current = null;
+      recountSeriesMarkersRef.current();
       return;
     }
 
@@ -1224,6 +1247,7 @@ const Chart = forwardRef(function Chart({
       if (sortedData.length === 0) return;
       dataRef.current = sortedData;
       mainRef.series.setData(toMainSeriesDataRef.current(sortedData));
+      recountSeriesMarkersRef.current();
       // Seat the "candle being built" on the new last bar, so the next live price is compared
       // with the right candle
       currentBarRef.current = { ...sortedData[sortedData.length - 1] };
