@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/). Versions follow [Semantic Versioning](https://semver.org/). While the version starts with `0.`, a minor version may change the API.
 
+## 0.2.2
+
+One fix, the rest of what 0.2.1 started:
+
+- Markers could still sit at the wrong time, or not show at all, after something else changed the times on the time axis: the volume bars, the moving average, the Fibonacci or volume-profile lines, or a live price that started a new candle on another series. This showed with candle series whose volume bars arrived a moment later. Every marker layer, from `series.<id>.markers` and from `markers`, is now placed again after each of these changes.
+
 ## 0.2.1
 
 One fix:

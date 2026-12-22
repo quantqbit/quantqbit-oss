@@ -1,6 +1,6 @@
 {
   "name": "@quantqbit/chart",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A React price chart built on Lightweight Charts: candles, Heikin-Ashi, extra series and panes, live prices, time zones, price levels, volume profile, Fibonacci, EMA and plug-in drawing layers.",
   "license": "MIT",
   "author": "QuantQbit",

@@ -397,12 +397,21 @@ const Chart = forwardRef(function Chart({
     if (seriesRef) seriesRef.markerList = null;
   };
 
-  // Has the marker layer of each series count its candles again. Needed after the main candles
-  // changed the times on the time axis: the layers are not told about that by themselves.
+  // Marker layers made from the `markers` prop, each with the markers it shows
+  const propMarkerLayersRef = useRef([]);
+
+  // Has every marker layer count its candles again. A layer remembers the position of each
+  // marker on the time axis and is told only when its own series changes. So this runs after
+  // anything else adds times to the axis or takes times away: the main candles, another series,
+  // the volume bars, the moving average, the Fibonacci and volume-profile lines, a live price
+  // that starts a new candle.
   const recountSeriesMarkers = () => {
     Object.values(seriesRefs.current).forEach((seriesRef) => {
       if (!seriesRef.markersPrimitive || !seriesRef.markerList) return;
       try { seriesRef.markersPrimitive.setMarkers(seriesRef.markerList); } catch (_) { /* layer already gone */ }
+    });
+    propMarkerLayersRef.current.forEach(({ layer, list }) => {
+      try { layer.setMarkers(list); } catch (_) { /* layer already gone */ }
     });
   };
   const recountSeriesMarkersRef = useRef(recountSeriesMarkers);
@@ -1142,6 +1151,7 @@ const Chart = forwardRef(function Chart({
 
       if (target.id !== 'main') {
         const barTime = tickBarTime(time, target.lastTime);
+        const lastTimeBefore = target.lastTime;
         if (target.type === 'candlestick') {
           tickIntoCandleSeries(target, barTime, price);
           const count = target.candles?.length || 0;
@@ -1150,6 +1160,8 @@ const Chart = forwardRef(function Chart({
           target.series.update({ time: barTime, value: price });
           target.lastTime = barTime;
         }
+        // A new candle can be a new time on the axis
+        if (target.lastTime !== lastTimeBefore) recountSeriesMarkersRef.current();
         return;
       }
 
@@ -1188,6 +1200,8 @@ const Chart = forwardRef(function Chart({
           dataRef.current = ensureStrictAscending(bars);
         }
         mainSeries.update(heikin ? (nextHeikinAshi(haPrevRef.current, newBar) || newBar) : newBar);
+        // A new candle can be a new time on the axis
+        recountSeriesMarkersRef.current();
         if (typeof now.onDataUpdate === 'function') now.onDataUpdate(dataRef.current);
         return;
       }
@@ -1352,8 +1366,10 @@ const Chart = forwardRef(function Chart({
       const target = seriesRefs.current[seriesId];
       if (!target?.series || !point) return;
       try {
+        const isNewTime = point.time !== target.lastTime;
         target.series.update(point);
         if (typeof point.time === 'number') target.lastTime = point.time;
+        if (isNewTime) recountSeriesMarkersRef.current();
       } catch (error) {
         reportError('updatePoint', error);
       }
@@ -1531,6 +1547,9 @@ const Chart = forwardRef(function Chart({
       try { chart.removeSeries(emaSeriesRef.current); } catch (_) { /* already removed */ }
       emaSeriesRef.current = null;
     }
+
+    // These lines and bars have times of their own, and removing them takes times away
+    recountSeriesMarkersRef.current();
   }, [showFib, showVP, showVolume, showEMA, emaPeriod, emaData, overlayBars, data, isOhlcChart, seriesConfig,
     fibonacciLookback, fibonacciLevels, volumeProfileLookback, theme, priceFormat, chartGeneration, reportError]);
 
@@ -1620,16 +1639,18 @@ const Chart = forwardRef(function Chart({
     groups.forEach((group, target) => {
       try {
         const aligned = alignMarkersToSeriesData(group, readSeriesData(target.series), snapSeconds, preferFloor);
-        if (aligned.length > 0) layers.push(createSeriesMarkers(target.series, aligned, { zOrder: 'top' }));
+        if (aligned.length > 0) layers.push({ layer: createSeriesMarkers(target.series, aligned, { zOrder: 'top' }), list: aligned });
       } catch (error) {
         reportError('markers', error);
       }
     });
+    propMarkerLayersRef.current = layers;
 
     return () => {
-      layers.forEach((layer) => {
+      layers.forEach(({ layer }) => {
         try { layer.detach(); } catch (_) { /* already gone */ }
       });
+      if (propMarkerLayersRef.current === layers) propMarkerLayersRef.current = [];
     };
   }, [markers, markerSnapSeconds, markerSnapMode, timeframeSeconds, seriesConfig, data, chartGeneration, reportError]);
 

@@ -341,6 +341,51 @@ describe('Chart', () => {
       expect(layer.countedOn).toBe(5);
     });
 
+    test('markers are counted again when the volume bars bring or take away times', async () => {
+      // Two candle-like lines on the same three times, and volume bars that first hold more times
+      const points = [60, 120, 180].map((time) => ({ time, value: 5 }));
+      const series = {
+        put: { type: 'line', data: points, markers: [{ time: 120, text: 'put' }] },
+        call: { type: 'line', data: points, markers: [{ time: 180, text: 'call' }] },
+      };
+      const volumeBar = (time) => ({ time, open: 1, high: 2, low: 1, close: 2, volume: 10 });
+      const manyBars = [60, 75, 90, 105, 120, 150, 180].map(volumeBar);
+      const fewBars = [60, 120, 180].map(volumeBar);
+      const markers = [{ time: 120, text: 'signal', seriesId: 'put' }];
+
+      await render(<Chart series={series} markers={markers} overlayBars={manyBars} showVolume />);
+      const live = () => state.markerLayers.filter((l) => !l.detached);
+      expect(live()).toHaveLength(3);
+      live().forEach((layer) => expect(layer.countedOn).toBe(7));
+
+      // The volume bars now sit on the same three times as the lines: the axis shrinks
+      await render(<Chart series={series} markers={markers} overlayBars={fewBars} showVolume />);
+      expect(live()).toHaveLength(3);
+      live().forEach((layer) => expect(layer.countedOn).toBe(3));
+
+      // Without volume bars nothing changes for the three times
+      await render(<Chart series={series} markers={markers} overlayBars={manyBars} showVolume />);
+      live().forEach((layer) => expect(layer.countedOn).toBe(7));
+      await render(<Chart series={series} markers={markers} overlayBars={manyBars} />);
+      live().forEach((layer) => expect(layer.countedOn).toBe(3));
+    });
+
+    test('markers are counted again when a live price starts a new candle on another series', async () => {
+      const ref = createRef();
+      const points = [60, 120].map((time) => ({ time, value: 5 }));
+      const series = {
+        put: { type: 'line', data: points, markers: [{ time: 120, text: 'put' }] },
+        call: { type: 'line', data: points },
+      };
+      await render(<Chart ref={ref} series={series} />);
+      const [layer] = state.markerLayers.filter((l) => !l.detached);
+      expect(layer.countedOn).toBe(2);
+      act(() => ref.current.pushTick({ time: 185, price: 6 }, 'call'));
+      expect(layer.countedOn).toBe(3);
+      act(() => ref.current.updatePoint('call', { time: 240, value: 7 }));
+      expect(layer.countedOn).toBe(4);
+    });
+
     test('the current price line follows the price and can be turned off', async () => {
       await render(<Chart data={bars} currentPrice={12.5} />);
       const [main] = seriesOfType('Candlestick');
