@@ -231,6 +231,49 @@ describe('InteractiveDrawingsPrimitive pointer, touch, lock restore & custom too
     });
     expect(def.type).toBe('custom_marker_test');
   });
+
+  test('P1: cleans up listeners, restores pan/zoom lock mid-drag, and survives StrictMode destroy/re-attach', () => {
+    const env = makeMockChartEnv();
+    const requestUpdate = vi.fn();
+    const sharedStore = new DrawingStore();
+    const peerStore = new DrawingStore();
+    const syncGroup = createDrawingSyncGroup([sharedStore, peerStore]);
+
+    const primitive = new InteractiveDrawingsPrimitive({ store: sharedStore, activeTool: 'hline' });
+    primitive.attached({ chart: env.chart, series: env.series, requestUpdate });
+    expect(env.el.listenerCount()).toBe(5);
+
+    // Simulate React StrictMode mount -> destroy -> remount cycle
+    primitive.destroy();
+    expect(env.el.listenerCount()).toBe(0);
+    primitive.attached({ chart: env.chart, series: env.series, requestUpdate });
+    expect(env.el.listenerCount()).toBe(5);
+
+    // Place drawing via pointer, verify sync to peerStore and requestUpdate fired
+    requestUpdate.mockClear();
+    env.el.dispatch('pointerdown', { clientX: 50, clientY: 200, pointerType: 'mouse', pointerId: 1 });
+    expect(sharedStore.list()).toHaveLength(1);
+    expect(peerStore.list()).toHaveLength(1);
+    expect(requestUpdate).toHaveBeenCalled();
+
+    // Start dragging and detach mid-drag: pan/zoom lock MUST be restored and all listeners removed
+    primitive.setActiveTool(null);
+    env.el.dispatch('pointerdown', { clientX: 80, clientY: 200, pointerType: 'mouse', pointerId: 1 });
+    expect(env.getOpts().handleScroll).toBe(false);
+    primitive.detached();
+    expect(env.getOpts().handleScroll).toBe(true);
+    expect(env.getOpts().handleScale).toBe(true);
+    expect(env.el.listenerCount()).toBe(0);
+
+    // After destroy(), store updates must not call requestUpdate on disposed primitive
+    primitive.destroy();
+    requestUpdate.mockClear();
+    peerStore.add({ type: 'hline', points: [{ time: 1120, price: 108 }] });
+    expect(requestUpdate).not.toHaveBeenCalled();
+
+    syncGroup.destroy();
+    expect(syncGroup.size()).toBe(0);
+  });
 });
 
 describe('the type file', () => {

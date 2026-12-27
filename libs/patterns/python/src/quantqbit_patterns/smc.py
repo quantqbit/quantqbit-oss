@@ -9,6 +9,7 @@ All structures are tracked chronologically with O(N) active-zone pruning and car
 `pivot_time`, `confirmed_at` and `available_at` fields to prevent look-ahead leakage.
 """
 
+from bisect import bisect_right
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Deque, Dict, Iterable, List, Optional, Tuple, Union
@@ -81,6 +82,108 @@ class OrderBlock:
     invalidated_at: Optional[int] = None
     end_index: Optional[int] = None
     lifecycle_events: List[Dict[str, Any]] = field(default_factory=list)
+    _snapshots: List[Tuple[Any, ...]] = field(default_factory=list, repr=False, compare=False)
+    _evicted_at_index: Optional[int] = field(default=None, repr=False, compare=False)
+
+    def _record_snapshot(self, bar_index: int) -> None:
+        self._snapshots.append((
+            int(bar_index),
+            float(self.freshness),
+            int(self.touch_count),
+            float(self.mitigation_pct),
+            self.status,
+            self.first_touch_index,
+            self.first_touch_at,
+            self.mitigated_index,
+            self.mitigated_at,
+            self.invalidated_index,
+            self.invalidated_at,
+            self.end_index,
+        ))
+
+    def as_of_index(self, k_cut: int) -> 'OrderBlock':
+        """Reconstruct exact historical OrderBlock state as of bar index `k_cut`."""
+        snap = None
+        kept_snaps: List[Tuple[Any, ...]] = []
+        for s in self._snapshots:
+            if s[0] <= k_cut:
+                snap = s
+                kept_snaps.append(s)
+            else:
+                break
+        if snap is None:
+            freshness = 1.0
+            touch_count = 0
+            mitigation_pct = 0.0
+            status = 'fresh'
+            first_touch_index = None
+            first_touch_at = None
+            mitigated_index = None
+            mitigated_at = None
+            invalidated_index = None
+            invalidated_at = None
+            end_index = k_cut
+        else:
+            (
+                _,
+                freshness,
+                touch_count,
+                mitigation_pct,
+                status,
+                first_touch_index,
+                first_touch_at,
+                mitigated_index,
+                mitigated_at,
+                invalidated_index,
+                invalidated_at,
+                snap_end_index,
+            ) = snap
+            if invalidated_index is not None:
+                end_index = invalidated_index
+            elif self._evicted_at_index is not None and self._evicted_at_index <= k_cut:
+                end_index = self._evicted_at_index
+            else:
+                end_index = max(snap_end_index if snap_end_index is not None else self.confirmed_index, k_cut)
+
+        evicted_hist = (
+            self._evicted_at_index
+            if (self._evicted_at_index is not None and self._evicted_at_index <= k_cut)
+            else None
+        )
+        events = [dict(ev) for ev in self.lifecycle_events if int(ev.get('index', 0)) <= k_cut]
+        return OrderBlock(
+            id=self.id,
+            direction=self.direction,
+            high=self.high,
+            low=self.low,
+            body_high=self.body_high,
+            body_low=self.body_low,
+            mean_threshold=self.mean_threshold,
+            origin_index=self.origin_index,
+            pivot_time=self.pivot_time,
+            confirmed_index=self.confirmed_index,
+            confirmed_at=self.confirmed_at,
+            available_index=self.available_index,
+            available_at=self.available_at,
+            broken_level=self.broken_level,
+            displacement_atr=self.displacement_atr,
+            volume_ratio=self.volume_ratio,
+            strength=self.strength,
+            freshness=freshness,
+            touch_count=touch_count,
+            mitigation_pct=mitigation_pct,
+            status=status,
+            first_touch_index=first_touch_index,
+            first_touch_at=first_touch_at,
+            mitigated_index=mitigated_index,
+            mitigated_at=mitigated_at,
+            invalidated_index=invalidated_index,
+            invalidated_at=invalidated_at,
+            end_index=end_index,
+            lifecycle_events=events,
+            _snapshots=kept_snaps,
+            _evicted_at_index=evicted_hist,
+        )
 
     @property
     def name(self) -> str:
@@ -155,6 +258,97 @@ class FairValueGap:
     invalidated_at: Optional[int] = None
     end_index: Optional[int] = None
     lifecycle_events: List[Dict[str, Any]] = field(default_factory=list)
+    _snapshots: List[Tuple[Any, ...]] = field(default_factory=list, repr=False, compare=False)
+    _evicted_at_index: Optional[int] = field(default=None, repr=False, compare=False)
+
+    def _record_snapshot(self, bar_index: int) -> None:
+        self._snapshots.append((
+            int(bar_index),
+            float(self.open_low),
+            float(self.open_high),
+            float(self.fill_pct),
+            self.status,
+            self.filled_index,
+            self.filled_at,
+            self.invalidated_index,
+            self.invalidated_at,
+            self.end_index,
+        ))
+
+    def as_of_index(self, k_cut: int) -> 'FairValueGap':
+        """Reconstruct exact historical FairValueGap state as of bar index `k_cut`."""
+        snap = None
+        kept_snaps: List[Tuple[Any, ...]] = []
+        for s in self._snapshots:
+            if s[0] <= k_cut:
+                snap = s
+                kept_snaps.append(s)
+            else:
+                break
+        if snap is None:
+            open_low = self.gap_low
+            open_high = self.gap_high
+            fill_pct = 0.0
+            status = 'open'
+            filled_index = None
+            filled_at = None
+            invalidated_index = None
+            invalidated_at = None
+            end_index = k_cut
+        else:
+            (
+                _,
+                open_low,
+                open_high,
+                fill_pct,
+                status,
+                filled_index,
+                filled_at,
+                invalidated_index,
+                invalidated_at,
+                snap_end_index,
+            ) = snap
+            if invalidated_index is not None:
+                end_index = invalidated_index
+            elif filled_index is not None:
+                end_index = filled_index
+            elif self._evicted_at_index is not None and self._evicted_at_index <= k_cut:
+                end_index = self._evicted_at_index
+            else:
+                end_index = max(snap_end_index if snap_end_index is not None else self.confirmed_index, k_cut)
+
+        evicted_hist = (
+            self._evicted_at_index
+            if (self._evicted_at_index is not None and self._evicted_at_index <= k_cut)
+            else None
+        )
+        events = [dict(ev) for ev in self.lifecycle_events if int(ev.get('index', 0)) <= k_cut]
+        return FairValueGap(
+            id=self.id,
+            direction=self.direction,
+            gap_low=self.gap_low,
+            gap_high=self.gap_high,
+            open_low=open_low,
+            open_high=open_high,
+            gap_size=self.gap_size,
+            atr_size=self.atr_size,
+            origin_index=self.origin_index,
+            pivot_time=self.pivot_time,
+            confirmed_index=self.confirmed_index,
+            confirmed_at=self.confirmed_at,
+            available_index=self.available_index,
+            available_at=self.available_at,
+            fill_pct=fill_pct,
+            status=status,
+            filled_index=filled_index,
+            filled_at=filled_at,
+            invalidated_index=invalidated_index,
+            invalidated_at=invalidated_at,
+            end_index=end_index,
+            lifecycle_events=events,
+            _snapshots=kept_snaps,
+            _evicted_at_index=evicted_hist,
+        )
 
     @property
     def name(self) -> str:
@@ -297,6 +491,74 @@ class DealingRange:
         }
 
 
+def _build_dealing_range(
+    latest_high: Optional[SwingPoint],
+    latest_low: Optional[SwingPoint],
+    close_price: float,
+    last_idx: int,
+) -> Optional[DealingRange]:
+    if latest_high is None or latest_low is None:
+        return None
+    r_hi = latest_high.price
+    r_lo = latest_low.price
+    if not (r_hi > r_lo):
+        return None
+    eq = (r_hi + r_lo) * 0.5
+    span = r_hi - r_lo
+    pos = (close_price - r_lo) / span
+    state = 'equilibrium' if abs(pos - 0.5) <= 0.02 else ('premium' if pos > 0.5 else 'discount')
+    conf_idx = max(latest_high.confirmed_index or 0, latest_low.confirmed_index or 0)
+    conf_at = max(latest_high.confirmed_at or 0, latest_low.confirmed_at or 0)
+    avail_idx = max(latest_high.available_index or 0, latest_low.available_index or 0)
+    avail_at = max(latest_high.available_at or 0, latest_low.available_at or 0)
+    return DealingRange(
+        range_low=r_lo,
+        range_high=r_hi,
+        equilibrium=eq,
+        premium_zone=(eq, r_hi),
+        discount_zone=(r_lo, eq),
+        ote_bullish=(r_lo + span * 0.214, r_lo + span * 0.382),
+        ote_bearish=(r_lo + span * 0.618, r_lo + span * 0.786),
+        current_price=close_price,
+        normalized_position=pos,
+        zone_state=state,
+        start_index=min(latest_high.index, latest_low.index),
+        end_index=last_idx,
+        confirmed_index=conf_idx,
+        confirmed_at=conf_at,
+        available_index=avail_idx,
+        available_at=avail_at,
+    )
+
+
+def _last_le_index(values: Tuple[int, ...], cutoff: int) -> int:
+    """Return the largest index k where values[k] <= cutoff, or -1 if none."""
+    n = len(values)
+    if n == 0:
+        return -1
+    # Fast path for non-decreasing timestamps
+    idx = bisect_right(values, cutoff) - 1
+    if idx >= 0 and values[idx] <= cutoff:
+        # Verify no later out-of-order value is <= cutoff only if needed; normally monotonic
+        if idx + 1 == n or values[idx + 1] > cutoff:
+            return idx
+    best = -1
+    for i, v in enumerate(values):
+        if v <= cutoff:
+            best = i
+    return best
+
+
+def _latest_swing_at(history: Tuple[Tuple[int, SwingPoint], ...], k_cut: int) -> Optional[SwingPoint]:
+    out: Optional[SwingPoint] = None
+    for bar_t, sw in history:
+        if bar_t <= k_cut:
+            out = sw
+        else:
+            break
+    return out
+
+
 @dataclass
 class SMCResult:
     order_blocks: List[OrderBlock]
@@ -304,12 +566,66 @@ class SMCResult:
     liquidity_sweeps: List[LiquiditySweep]
     dealing_range: Optional[DealingRange] = None
     last_index: int = 0
+    _bar_timestamps: Tuple[int, ...] = field(default_factory=tuple, repr=False, compare=False)
+    _bar_avail_at: Tuple[int, ...] = field(default_factory=tuple, repr=False, compare=False)
+    _bar_closes: Tuple[float, ...] = field(default_factory=tuple, repr=False, compare=False)
+    _swing_high_history: Tuple[Tuple[int, SwingPoint], ...] = field(default_factory=tuple, repr=False, compare=False)
+    _swing_low_history: Tuple[Tuple[int, SwingPoint], ...] = field(default_factory=tuple, repr=False, compare=False)
+
+    def _resolve_cutoff_bar(self, cutoff: int, by: str) -> int:
+        n = len(self._bar_closes)
+        if n == 0:
+            return -1
+        if by == 'confirmed_index':
+            return min(n - 1, int(cutoff)) if cutoff >= 0 else -1
+        if by == 'available_index':
+            return min(n - 1, int(cutoff) - 1) if cutoff >= 1 else -1
+        if by == 'confirmed_at':
+            return _last_le_index(self._bar_timestamps, int(cutoff))
+        return _last_le_index(self._bar_avail_at, int(cutoff))
 
     def as_of(self, cutoff: int, *, by: str = 'available_at') -> 'SMCResult':
-        """Filter SMC detections strictly to items causally available at or before `cutoff`."""
+        """
+        Reconstruct the exact causal historical SMCResult as of `cutoff`.
+
+        Unlike naive filtering, this rewinds OrderBlock/FairValueGap lifecycle mutations
+        (status, mitigation_pct, fill_pct, freshness, open bounds, invalidation,
+        lifecycle_events, end_index), historical DealingRange, and `last_index` so that
+        `analyze(full).as_of(cutoff, by=...)` matches `analyze(prefix)` identically.
+        """
         if by not in ('available_at', 'confirmed_at', 'available_index', 'confirmed_index'):
             raise ValueError(f"Unsupported causal cutoff field: {by!r}")
 
+        if self._bar_closes:
+            k_cut = self._resolve_cutoff_bar(cutoff, by)
+            if k_cut < 0:
+                return SMCResult(
+                    order_blocks=[],
+                    fair_value_gaps=[],
+                    liquidity_sweeps=[],
+                    dealing_range=None,
+                    last_index=0,
+                )
+            obs = [ob.as_of_index(k_cut) for ob in self.order_blocks if ob.confirmed_index <= k_cut]
+            fvgs = [g.as_of_index(k_cut) for g in self.fair_value_gaps if g.confirmed_index <= k_cut]
+            sweeps = [sw for sw in self.liquidity_sweeps if sw.confirmed_index <= k_cut]
+            latest_h = _latest_swing_at(self._swing_high_history, k_cut)
+            latest_l = _latest_swing_at(self._swing_low_history, k_cut)
+            dr = _build_dealing_range(latest_h, latest_l, self._bar_closes[k_cut], k_cut)
+            return SMCResult(
+                order_blocks=obs,
+                fair_value_gaps=fvgs,
+                liquidity_sweeps=sweeps,
+                dealing_range=dr,
+                last_index=k_cut,
+                _bar_timestamps=self._bar_timestamps[:k_cut + 1],
+                _bar_avail_at=self._bar_avail_at[:k_cut + 1],
+                _bar_closes=self._bar_closes[:k_cut + 1],
+                _swing_high_history=tuple(p for p in self._swing_high_history if p[0] <= k_cut),
+                _swing_low_history=tuple(p for p in self._swing_low_history if p[0] <= k_cut),
+            )
+
+        # Fallback for manually constructed SMCResult without bar history
         def _ok(obj: Any) -> bool:
             return int(getattr(obj, by, 0)) <= cutoff
 
@@ -317,12 +633,18 @@ class SMCResult:
         fvgs = [g for g in self.fair_value_gaps if _ok(g)]
         sweeps = [sw for sw in self.liquidity_sweeps if _ok(sw)]
         dr = self.dealing_range if (self.dealing_range is not None and _ok(self.dealing_range)) else None
+        k_fallback = max(
+            [0]
+            + [ob.confirmed_index for ob in obs]
+            + [g.confirmed_index for g in fvgs]
+            + [sw.confirmed_index for sw in sweeps]
+        )
         return SMCResult(
             order_blocks=obs,
             fair_value_gaps=fvgs,
             liquidity_sweeps=sweeps,
             dealing_range=dr,
-            last_index=self.last_index,
+            last_index=min(self.last_index, k_fallback),
         )
 
     def to_dict(self) -> Dict[str, Any]:
@@ -369,6 +691,7 @@ class SMCIncremental:
         self._closes: List[float] = []
         self._volumes: List[float] = []
         self._timestamps: List[int] = []
+        self._bar_avail_at: List[int] = []
 
         self._tr_win: Deque[float] = deque(maxlen=self.atr_period)
         self._tr_sum: float = 0.0
@@ -385,6 +708,8 @@ class SMCIncremental:
         self._active_lows: List[SwingPoint] = []
         self._latest_high: Optional[SwingPoint] = None
         self._latest_low: Optional[SwingPoint] = None
+        self._swing_high_history: List[Tuple[int, SwingPoint]] = []
+        self._swing_low_history: List[Tuple[int, SwingPoint]] = []
 
     @property
     def _step_now(self) -> int:
@@ -435,6 +760,7 @@ class SMCIncremental:
         atr = self._current_atr()
         avg_vol = self._current_avg_vol()
         avail_ts = _available_timestamp(ts, self._step_now)
+        self._bar_avail_at.append(avail_ts)
 
         # 1. Check liquidity sweeps against swings confirmed STRICTLY before bar t
         self._update_liquidity_sweeps(t, ts, avail_ts, hi, lo, cl, atr)
@@ -448,11 +774,13 @@ class SMCIncremental:
         for sw in new_swings:
             if sw.swing_type in ('SH', 'HH', 'LH', 'EH'):
                 self._latest_high = sw
+                self._swing_high_history.append((t, sw))
                 self._active_highs.append(sw)
                 if len(self._active_highs) > self.max_active_zones:
                     self._active_highs.pop(0)
             else:
                 self._latest_low = sw
+                self._swing_low_history.append((t, sw))
                 self._active_lows.append(sw)
                 if len(self._active_lows) > self.max_active_zones:
                     self._active_lows.pop(0)
@@ -547,6 +875,7 @@ class SMCIncremental:
         kept: List[OrderBlock] = []
         for ob in self._active_obs:
             height = max(ob.high - ob.low, 1e-9)
+            mutated = False
             if ob.direction == 'bullish':
                 if cl < ob.low:
                     ob.status = 'invalidated'
@@ -556,8 +885,10 @@ class SMCIncremental:
                     ob.invalidated_at = ts
                     ob.end_index = t
                     ob.lifecycle_events.append(_event_dict('invalidated', t, ts, avail_ts, cl, 1.0))
+                    ob._record_snapshot(t)
                     continue
                 if lo <= ob.high:
+                    mutated = True
                     depth = _clamp01((ob.high - lo) / height)
                     ob.touch_count += 1
                     if ob.first_touch_index is None:
@@ -583,8 +914,10 @@ class SMCIncremental:
                     ob.invalidated_at = ts
                     ob.end_index = t
                     ob.lifecycle_events.append(_event_dict('invalidated', t, ts, avail_ts, cl, 1.0))
+                    ob._record_snapshot(t)
                     continue
                 if hi >= ob.low:
+                    mutated = True
                     depth = _clamp01((hi - ob.low) / height)
                     ob.touch_count += 1
                     if ob.first_touch_index is None:
@@ -602,6 +935,8 @@ class SMCIncremental:
                         ob.status = 'tested'
                         ob.lifecycle_events.append(_event_dict('tested', t, ts, avail_ts, hi, ob.mitigation_pct))
             ob.end_index = t
+            if mutated:
+                ob._record_snapshot(t)
             kept.append(ob)
         self._active_obs = kept
 
@@ -611,6 +946,7 @@ class SMCIncremental:
         kept: List[FairValueGap] = []
         for g in self._active_fvgs:
             size = max(g.gap_size, 1e-9)
+            mutated = False
             if g.direction == 'bullish':
                 if cl < g.gap_low:
                     g.fill_pct = 1.0
@@ -621,8 +957,10 @@ class SMCIncremental:
                     g.invalidated_at = ts
                     g.end_index = t
                     g.lifecycle_events.append(_event_dict('invalidated', t, ts, avail_ts, cl, 1.0))
+                    g._record_snapshot(t)
                     continue
                 if lo < g.open_high:
+                    mutated = True
                     g.open_high = max(g.gap_low, lo)
                     new_fill = _clamp01((g.gap_high - g.open_high) / size)
                     if new_fill > g.fill_pct:
@@ -634,6 +972,7 @@ class SMCIncremental:
                         g.filled_at = ts
                         g.end_index = t
                         g.lifecycle_events.append(_event_dict('filled', t, ts, avail_ts, lo, 1.0))
+                        g._record_snapshot(t)
                         continue
                     if g.status == 'open':
                         g.status = 'partial'
@@ -648,8 +987,10 @@ class SMCIncremental:
                     g.invalidated_at = ts
                     g.end_index = t
                     g.lifecycle_events.append(_event_dict('invalidated', t, ts, avail_ts, cl, 1.0))
+                    g._record_snapshot(t)
                     continue
                 if hi > g.open_low:
+                    mutated = True
                     g.open_low = min(g.gap_high, hi)
                     new_fill = _clamp01((g.open_low - g.gap_low) / size)
                     if new_fill > g.fill_pct:
@@ -661,11 +1002,14 @@ class SMCIncremental:
                         g.filled_at = ts
                         g.end_index = t
                         g.lifecycle_events.append(_event_dict('filled', t, ts, avail_ts, hi, 1.0))
+                        g._record_snapshot(t)
                         continue
                     if g.status == 'open':
                         g.status = 'partial'
                         g.lifecycle_events.append(_event_dict('partial_fill', t, ts, avail_ts, hi, g.fill_pct))
             g.end_index = t
+            if mutated:
+                g._record_snapshot(t)
             kept.append(g)
         self._active_fvgs = kept
 
@@ -735,10 +1079,12 @@ class SMCIncremental:
             end_index=t,
             lifecycle_events=[_event_dict('confirmed', t, ts, avail_ts, self._closes[t], strength)],
         )
+        ob._record_snapshot(t)
         self.order_blocks.append(ob)
         self._active_obs.append(ob)
         if len(self._active_obs) > self.max_active_zones:
-            self._active_obs.pop(0)
+            evicted = self._active_obs.pop(0)
+            evicted._evicted_at_index = t
 
     def _maybe_add_fvg(self, t: int, ts: int, avail_ts: int, atr: float) -> None:
         atr_safe = max(atr, 1e-9)
@@ -784,10 +1130,12 @@ class SMCIncremental:
             end_index=t,
             lifecycle_events=[_event_dict('confirmed', t, ts, avail_ts, (gap_lo + gap_hi) * 0.5, atr_size)],
         )
+        fvg._record_snapshot(t)
         self.fair_value_gaps.append(fvg)
         self._active_fvgs.append(fvg)
         if len(self._active_fvgs) > self.max_active_zones:
-            self._active_fvgs.pop(0)
+            evicted = self._active_fvgs.pop(0)
+            evicted._evicted_at_index = t
 
     def extend(self, candles: Iterable[Union[Candle, Dict[str, Any]]]) -> None:
         for candle in candles:
@@ -796,44 +1144,22 @@ class SMCIncremental:
     def result(self) -> SMCResult:
         n = len(self._closes)
         last_idx = max(0, n - 1)
-        dr: Optional[DealingRange] = None
-        if n > 0 and self._latest_high is not None and self._latest_low is not None:
-            r_hi = self._latest_high.price
-            r_lo = self._latest_low.price
-            if r_hi > r_lo:
-                eq = (r_hi + r_lo) * 0.5
-                span = r_hi - r_lo
-                cl = self._closes[-1]
-                pos = (cl - r_lo) / span
-                state = 'equilibrium' if abs(pos - 0.5) <= 0.02 else ('premium' if pos > 0.5 else 'discount')
-                conf_idx = max(self._latest_high.confirmed_index or 0, self._latest_low.confirmed_index or 0)
-                conf_at = max(self._latest_high.confirmed_at or 0, self._latest_low.confirmed_at or 0)
-                avail_idx = max(self._latest_high.available_index or 0, self._latest_low.available_index or 0)
-                avail_at = max(self._latest_high.available_at or 0, self._latest_low.available_at or 0)
-                dr = DealingRange(
-                    range_low=r_lo,
-                    range_high=r_hi,
-                    equilibrium=eq,
-                    premium_zone=(eq, r_hi),
-                    discount_zone=(r_lo, eq),
-                    ote_bullish=(r_lo + span * 0.214, r_lo + span * 0.382),
-                    ote_bearish=(r_lo + span * 0.618, r_lo + span * 0.786),
-                    current_price=cl,
-                    normalized_position=pos,
-                    zone_state=state,
-                    start_index=min(self._latest_high.index, self._latest_low.index),
-                    end_index=last_idx,
-                    confirmed_index=conf_idx,
-                    confirmed_at=conf_at,
-                    available_index=avail_idx,
-                    available_at=avail_at,
-                )
+        dr = (
+            _build_dealing_range(self._latest_high, self._latest_low, self._closes[-1], last_idx)
+            if n > 0
+            else None
+        )
         return SMCResult(
             order_blocks=list(self.order_blocks),
             fair_value_gaps=list(self.fair_value_gaps),
             liquidity_sweeps=list(self.liquidity_sweeps),
             dealing_range=dr,
             last_index=last_idx,
+            _bar_timestamps=tuple(self._timestamps),
+            _bar_avail_at=tuple(self._bar_avail_at),
+            _bar_closes=tuple(self._closes),
+            _swing_high_history=tuple(self._swing_high_history),
+            _swing_low_history=tuple(self._swing_low_history),
         )
 
 

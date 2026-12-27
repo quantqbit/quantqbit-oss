@@ -418,7 +418,7 @@ export declare function toHeikinAshi(bars: Candle[]): Candle[];
 export declare function nextHeikinAshi(previous: Candle | null, bar: Candle): Candle | null;
 
 export interface RenkoOptions {
-  boxSize?: number | 'atr' | { mode: 'atr_full'; period?: number };
+  boxSize?: number | 'atr' | 'atr_full' | { mode: 'atr'; period?: number; seedBars?: number } | { mode: 'atr_full'; period?: number };
   atrPeriod?: number;
   atrSeedBars?: number;
   source?: 'close' | 'high_low';
@@ -439,7 +439,14 @@ export interface RenkoBrick extends Candle {
 }
 export interface RenkoResult {
   bricks: RenkoBrick[];
-  boxSize: number;
+  boxSize: number | null;
+  mode: 'fixed' | 'atr' | 'atr_full';
+  causal: boolean;
+  isRetrospective: boolean;
+  isReady: boolean;
+  warmupBars: number;
+  seedBarIndex: number | null;
+  seedTime: number | null;
   brickToSource: Array<{
     brickIndex: number;
     sourceStartIndex: number;
@@ -450,11 +457,18 @@ export interface RenkoResult {
   sourceToBricks: number[][];
 }
 export declare class RenkoBuilder {
-  boxSize: number;
+  boxSize: number | null;
+  mode: 'fixed' | 'atr';
+  causal: boolean;
+  isRetrospective: boolean;
+  isReady: boolean;
+  warmupBars: number;
+  seedBarIndex: number | null;
+  seedTime: number | null;
   bricks: RenkoBrick[];
   brickToSource: RenkoResult['brickToSource'];
   sourceToBricks: number[][];
-  constructor(options: RenkoOptions & { boxSize: number });
+  constructor(options?: RenkoOptions);
   push(candle: Candle): RenkoBrick[];
   result(): RenkoResult;
 }

@@ -46,6 +46,53 @@ describe('synchronized percentage comparison', () => {
     expect(single.basePrice).toBe(210);
     expect(single.data[1].value).toBeCloseTo(0, 6);
   });
+
+  test('P1: handles unequal trading calendars (holiday gaps, different open/close hours and 24/7 overlay)', () => {
+    // Market A: Mon, Wed (Tue holiday), Thu
+    const marketA = [
+      { time: 1000, close: 100 },
+      { time: 3000, close: 110 },
+      { time: 4000, close: 120 },
+    ];
+    // Market B: starts earlier (500), trades on Tue (2000), closes later (5000), misses Thu (4000)
+    const marketB = [
+      { time: 500, close: 40 },
+      { time: 1000, close: 50 },
+      { time: 2000, close: 55 },
+      { time: 3000, close: 60 },
+      { time: 5000, close: 75 },
+    ];
+
+    const aligned = alignComparisonSeries(
+      { A: marketA, B: marketB },
+      { anchorPolicy: 'common', missingMode: 'whitespace' },
+    );
+    // Common anchor is 1000 (first timestamp present in all series)
+    expect(aligned.anchorTime).toBe(1000);
+    expect(aligned.timeline).toEqual([500, 1000, 2000, 3000, 4000, 5000]);
+
+    // At t=500: A is whitespace, B is -20% relative to its t=1000 close (50)
+    expect(aligned.series.A[0]).toEqual({ time: 500 });
+    expect(aligned.series.B[0].value).toBeCloseTo(-20, 6);
+
+    // At common anchor t=1000: both are exactly 0%
+    expect(aligned.series.A[1].value).toBeCloseTo(0, 6);
+    expect(aligned.series.B[1].value).toBeCloseTo(0, 6);
+
+    // On A's holiday t=2000: A stays whitespace, B is +10%
+    expect(aligned.series.A[2]).toEqual({ time: 2000 });
+    expect(aligned.series.B[2].value).toBeCloseTo(10, 6);
+
+    // At t=3000: A is +10%, B is +20%
+    expect(aligned.series.A[3].value).toBeCloseTo(10, 6);
+    expect(aligned.series.B[3].value).toBeCloseTo(20, 6);
+
+    // At t=4000: A is +20%, B is whitespace; at t=5000: A is whitespace, B is +50%
+    expect(aligned.series.A[4].value).toBeCloseTo(20, 6);
+    expect(aligned.series.B[4]).toEqual({ time: 4000 });
+    expect(aligned.series.A[5]).toEqual({ time: 5000 });
+    expect(aligned.series.B[5].value).toBeCloseTo(50, 6);
+  });
 });
 
 describe('additional chart modes', () => {

@@ -301,15 +301,29 @@ class StructureResult:
                 kept_indices = list(tl.touch_indices)
                 kept_times = list(tl.touch_timestamps)
 
+            if by == 'confirmed_index':
+                clamped_end = min(tl.end_index, int(cutoff))
+            elif by == 'available_index':
+                clamped_end = min(tl.end_index, max(tl.start_index, int(cutoff) - 1))
+            else:
+                clamped_end = tl.end_index
+            clamped_end_price = (
+                float(tl.start_price + tl.slope * (clamped_end - tl.start_index))
+                if clamped_end != tl.end_index
+                else tl.end_price
+            )
+
             tls.append(TrendLine(
                 id=tl.id,
                 direction=tl.direction,
                 start_index=tl.start_index,
                 start_timestamp=tl.start_timestamp,
                 start_price=tl.start_price,
-                end_index=tl.end_index if is_broken_by_cutoff else tl.end_index,
-                end_timestamp=tl.end_timestamp,
-                end_price=tl.end_price,
+                end_index=clamped_end,
+                end_timestamp=tl.end_timestamp if clamped_end == tl.end_index else (
+                    kept_times[-1] if kept_times else tl.start_timestamp
+                ),
+                end_price=clamped_end_price,
                 slope=tl.slope,
                 touches=len(kept_indices),
                 touch_indices=kept_indices,

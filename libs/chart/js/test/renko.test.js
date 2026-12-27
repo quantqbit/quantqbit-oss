@@ -45,5 +45,64 @@ describe('causal Renko builder', () => {
     }));
     expect(toRenko(flat, { boxSize: 'atr' }).bricks).toEqual([]);
   });
-});
 
+  test('P0.2 regression: default causal ATR freezes seed after warmup and never repaints historical bricks', () => {
+    // Exact 28-candle reproduction from independent review
+    const candles = Array.from({ length: 28 }, (_, i) => ({
+      time: i + 1,
+      open: 100 + i,
+      close: 101 + i,
+      low: 100 + i,
+      high: 101 + i + (i >= 14 ? 5 : 0),
+      volume: 100,
+    }));
+
+    // Before warmup completes (13 bars < default 14): not ready, zero bricks emitted
+    const preWarmup = toRenko(candles.slice(0, 13));
+    expect(preWarmup.causal).toBe(true);
+    expect(preWarmup.isRetrospective).toBe(false);
+    expect(preWarmup.isReady).toBe(false);
+    expect(preWarmup.boxSize).toBeNull();
+    expect(preWarmup.bricks).toEqual([]);
+
+    // At warmup completion (14 bars): seed frozen at 1.000, zero pre-seed bricks
+    const at14 = toRenko(candles.slice(0, 14));
+    expect(at14.isReady).toBe(true);
+    expect(at14.boxSize).toBeCloseTo(1.0, 6);
+    expect(at14.seedBarIndex).toBe(13);
+    expect(at14.bricks).toEqual([]);
+
+    // At 28 bars: frozen seed stays 1.000 and NO historical bricks disappear
+    const at28 = toRenko(candles);
+    expect(at28.boxSize).toBeCloseTo(1.0, 6);
+    expect(at28.seedBarIndex).toBe(13);
+    expect(at28.bricks.length).toBe(14);
+    expect(at28.bricks.every((b) => b.sourceEndIndex >= 14)).toBe(true);
+
+    // Prefix invariance & batch == incremental parity at every single bar 1..28
+    const stream = new RenkoBuilder();
+    for (let k = 1; k <= candles.length; k += 1) {
+      stream.push(candles[k - 1]);
+      const batchK = toRenko(candles.slice(0, k));
+      expect(stream.result()).toEqual(batchK);
+      expect(at28.bricks.slice(0, batchK.bricks.length)).toEqual(batchK.bricks);
+    }
+  });
+
+  test('P0.2: retrospective atr_full is explicitly flagged non-causal and rejected by RenkoBuilder', () => {
+    const candles = Array.from({ length: 28 }, (_, i) => ({
+      time: i + 1,
+      open: 100 + i,
+      close: 101 + i,
+      low: 100 + i,
+      high: 101 + i + (i >= 14 ? 5 : 0),
+      volume: 100,
+    }));
+    const retro = toRenko(candles, { boxSize: { mode: 'atr_full', period: 14 } });
+    expect(retro.mode).toBe('atr_full');
+    expect(retro.causal).toBe(false);
+    expect(retro.isRetrospective).toBe(true);
+    expect(retro.boxSize).toBeGreaterThan(2.0);
+    expect(() => new RenkoBuilder({ boxSize: 'atr_full' })).toThrow(/retrospective/i);
+  });
+});

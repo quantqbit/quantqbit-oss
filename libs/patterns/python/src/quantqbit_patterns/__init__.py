@@ -18,6 +18,7 @@ from .candlestick_patterns import CandlestickPatternDetector
 from .channels_divergence import (
     Divergence,
     DivergenceDetector,
+    DivergenceIncremental,
     RegressionChannel,
     RegressionChannelDetector,
     compute_macd,
@@ -54,6 +55,7 @@ __all__ = [
     "DealingRange",
     "Divergence",
     "DivergenceDetector",
+    "DivergenceIncremental",
     "FairValueGap",
     "HarmonicPatternDetector",
     "LiquiditySweep",
