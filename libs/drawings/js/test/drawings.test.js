@@ -274,6 +274,36 @@ describe('InteractiveDrawingsPrimitive pointer, touch, lock restore & custom too
     syncGroup.destroy();
     expect(syncGroup.size()).toBe(0);
   });
+
+  test('restores chart pan/zoom when switching tools mid-draft and sizes R:R box within viewport', () => {
+    const env = makeMockChartEnv();
+    const primitive = new InteractiveDrawingsPrimitive({ activeTool: 'fixed_range_vp' });
+    primitive.attached({ chart: env.chart, series: env.series, requestUpdate: () => {} });
+
+    // Start a 2-point draft (locks chart pan/zoom)
+    env.el.dispatch('pointerdown', { clientX: 60, clientY: 150, pointerType: 'mouse', pointerId: 1 });
+    expect(env.getOpts().handleScroll).toBe(false);
+    expect(env.getOpts().handleScale).toBe(false);
+
+    // Switch mid-draft to short_position: chart interaction MUST unlock immediately
+    primitive.setActiveTool('short_position');
+    expect(env.getOpts().handleScroll).toBe(true);
+    expect(env.getOpts().handleScale).toBe(true);
+
+    // Place short_position: chart stays unlocked and box stays proportional to viewport (~40px risk / ~80px reward)
+    env.el.dispatch('pointerdown', { clientX: 80, clientY: 150, pointerType: 'mouse', pointerId: 1 });
+    expect(env.getOpts().handleScroll).toBe(true);
+    expect(env.getOpts().handleScale).toBe(true);
+    const items = primitive.store.list();
+    expect(items).toHaveLength(1);
+    const [entry, target, stop] = items[0].points;
+    const riskPx = Math.abs(env.series.priceToCoordinate(stop.price) - env.series.priceToCoordinate(entry.price));
+    const rewardPx = Math.abs(env.series.priceToCoordinate(target.price) - env.series.priceToCoordinate(entry.price));
+    expect(riskPx).toBeCloseTo(40, 1);
+    expect(rewardPx).toBeCloseTo(80, 1);
+
+    primitive.destroy();
+  });
 });
 
 describe('the type file', () => {

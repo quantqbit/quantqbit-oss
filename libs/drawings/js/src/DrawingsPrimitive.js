@@ -93,6 +93,11 @@ export class InteractiveDrawingsPrimitive {
     this._activeTool = toolType || null;
     this._draft = null;
     if (toolType !== 'ruler') this._ruler = null;
+    if (this._dragState) {
+      this._dragState = null;
+      this.store.cancelTransaction();
+    }
+    this._restoreChartInteraction();
     if (this._requestUpdate) this._requestUpdate();
   }
 
@@ -183,6 +188,10 @@ export class InteractiveDrawingsPrimitive {
     el.addEventListener('pointerup', this._onPointerUp);
     el.addEventListener('pointercancel', this._onPointerUp);
     el.addEventListener('keydown', this._onKeyDown);
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pointerup', this._onPointerUp);
+      window.addEventListener('pointercancel', this._onPointerUp);
+    }
   }
 
   _unbindEvents() {
@@ -193,6 +202,10 @@ export class InteractiveDrawingsPrimitive {
     el.removeEventListener('pointerup', this._onPointerUp);
     el.removeEventListener('pointercancel', this._onPointerUp);
     el.removeEventListener('keydown', this._onKeyDown);
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('pointerup', this._onPointerUp);
+      window.removeEventListener('pointercancel', this._onPointerUp);
+    }
     this._element = null;
   }
 
@@ -307,17 +320,35 @@ export class InteractiveDrawingsPrimitive {
       }
       const req = Math.max(1, def.requiredPoints || 2);
       if (!this._draft) {
-        const seedPoints = req === 1
-          ? [anchor]
-          : (this._activeTool === 'long_position'
-            ? [anchor, { time: anchor.time + coords.proj.stepSec * 10, price: anchor.price * 1.02 }, { time: anchor.time + coords.proj.stepSec * 10, price: anchor.price * 0.99 }]
-            : this._activeTool === 'short_position'
-              ? [anchor, { time: anchor.time + coords.proj.stepSec * 10, price: anchor.price * 0.98 }, { time: anchor.time + coords.proj.stepSec * 10, price: anchor.price * 1.01 }]
-              : [anchor, anchor]);
+        let seedPoints;
+        if (req === 1) {
+          seedPoints = [anchor];
+        } else if (this._activeTool === 'long_position' || this._activeTool === 'short_position') {
+          // Size default Risk/Reward box to ~40px risk / ~80px reward in current viewport scale
+          // so all 4 handles stay visible and draggable on any timeframe (30s..1D).
+          const entryY = coords.proj.priceToY(anchor.price);
+          let riskDelta = Math.abs(anchor.price) * 0.002 || 1;
+          if (entryY != null) {
+            const pAbove = coords.proj.yToPrice(entryY - 40);
+            const pBelow = coords.proj.yToPrice(entryY + 40);
+            const pxDelta = pAbove != null && pBelow != null
+              ? Math.abs(pAbove - pBelow) * 0.5
+              : (pAbove != null ? Math.abs(pAbove - anchor.price) : 0);
+            if (Number.isFinite(pxDelta) && pxDelta > 0) riskDelta = pxDelta;
+          }
+          const rewardDelta = riskDelta * 2;
+          const endTime = anchor.time + coords.proj.stepSec * 10;
+          seedPoints = this._activeTool === 'long_position'
+            ? [anchor, { time: endTime, price: anchor.price + rewardDelta }, { time: endTime, price: anchor.price - riskDelta }]
+            : [anchor, { time: endTime, price: anchor.price - rewardDelta }, { time: endTime, price: anchor.price + riskDelta }];
+        } else {
+          seedPoints = [anchor, anchor];
+        }
         if (req === 1 || this._activeTool === 'long_position' || this._activeTool === 'short_position') {
           const added = this.store.add({ type: this._activeTool, points: seedPoints, style: { ...this._defaultStyle } });
           if (added) this.store.select(added.id);
           this._draft = null;
+          this._restoreChartInteraction();
           if (this._onToolComplete) this._onToolComplete(added);
           return;
         }
