@@ -1,6 +1,6 @@
 {
   "name": "@quantqbit/drawings",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Interactive drawing tools for Lightweight Charts: trendlines, channels, Fibonacci, anchored VWAP, fixed-range volume profile, risk-reward boxes, magnet and ruler.",
   "license": "MIT",
   "author": "QuantQbit",

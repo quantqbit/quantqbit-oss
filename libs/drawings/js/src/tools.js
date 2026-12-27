@@ -609,19 +609,47 @@ const fixedRangeVpTool = {
     const x0 = proj.timeToX(drawing.points[0].time);
     const x1 = proj.timeToX(drawing.points[1].time);
     if (x0 == null || x1 == null) return false;
-    return ptPx.x >= Math.min(x0, x1) - radiusPx && ptPx.x <= Math.max(x0, x1) + radiusPx;
+    return Math.abs(ptPx.x - x0) <= radiusPx + 4 || Math.abs(ptPx.x - x1) <= radiusPx + 4;
   },
   draw(drawing, scope, proj, state) {
     if (drawing.points.length < 2) return;
+    const x0Raw = proj.timeToX(drawing.points[0].time);
+    const x1Raw = proj.timeToX(drawing.points[1].time);
+    if (x0Raw == null || x1Raw == null) return;
+    const { context: ctx, horizontalPixelRatio: hpr, verticalPixelRatio: vpr, bitmapSize } = scope;
     const profile = computeRangeVolumeProfile(proj.bars, drawing.points[0].time, drawing.points[1].time, {
       ...drawing.options,
       volumeSource: drawing.options?.volumeSource ?? state.volumeSource,
     });
-    if (!profile || !(profile.maxVolume > 0)) return;
+    if (!profile || !(profile.maxVolume > 0)) {
+      const left = Math.min(x0Raw, x1Raw) * hpr;
+      const right = Math.max(x0Raw, x1Raw) * hpr;
+      const width = Math.max(20 * hpr, right - left);
+      ctx.save();
+      ctx.fillStyle = 'rgba(76, 154, 255, 0.06)';
+      ctx.fillRect(left, 0, width, bitmapSize.height);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+      ctx.lineWidth = 1.2 * hpr;
+      ctx.setLineDash([4 * hpr, 4 * hpr]);
+      ctx.strokeRect(left, 1 * vpr, width, Math.max(1, bitmapSize.height - 2 * vpr));
+      ctx.restore();
+      const yMid = proj.priceToY(drawing.points[0].price);
+      drawBadge(
+        ctx,
+        'FRVP: No volume',
+        left + width / 2,
+        yMid != null ? yMid * vpr : bitmapSize.height * 0.25,
+        'rgba(15,19,28,0.88)',
+        '#94A3B8',
+        vpr,
+        'center',
+      );
+      if (state.showHandles) drawHandles(ctx, pointHandles(drawing, proj), '#94A3B8', hpr, vpr);
+      return;
+    }
     const x0 = proj.timeToX(profile.startTime);
     const x1 = proj.timeToX(profile.endTime);
     if (x0 == null || x1 == null) return;
-    const { context: ctx, horizontalPixelRatio: hpr, verticalPixelRatio: vpr } = scope;
     const left = Math.min(x0, x1) * hpr;
     const right = Math.max(x0, x1) * hpr;
     const width = Math.max(20 * hpr, right - left);
@@ -754,7 +782,10 @@ function makePositionTool(direction) {
       ctx.stroke();
       ctx.restore();
 
-      const label = `R:R ${metrics.rrRatio.toFixed(2)} | Qty ${metrics.quantity}`;
+      const validRisk = metrics.riskPerUnit > 1e-6;
+      const rrText = !validRisk ? '—' : (metrics.rrRatio > 999 ? '>999' : metrics.rrRatio.toFixed(2));
+      const qtyText = validRisk ? String(metrics.quantity) : '—';
+      const label = `R:R ${rrText} | Qty ${qtyText}`;
       drawBadge(ctx, label, left + width / 2, yE * vpr, 'rgba(15,19,28,0.92)', '#E0E6ED', vpr, 'center');
       if (state.showHandles) drawHandles(ctx, this.getHandles(drawing, proj), '#E0E6ED', hpr, vpr);
     },

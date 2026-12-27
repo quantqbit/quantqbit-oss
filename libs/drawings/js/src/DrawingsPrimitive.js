@@ -191,6 +191,7 @@ export class InteractiveDrawingsPrimitive {
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('pointerup', this._onPointerUp);
       window.addEventListener('pointercancel', this._onPointerUp);
+      window.addEventListener('keydown', this._onKeyDown);
     }
   }
 
@@ -205,17 +206,21 @@ export class InteractiveDrawingsPrimitive {
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('pointerup', this._onPointerUp);
       window.removeEventListener('pointercancel', this._onPointerUp);
+      window.removeEventListener('keydown', this._onKeyDown);
     }
     this._element = null;
   }
 
   _lockChartInteraction() {
     if (!this._chart || this._savedChartOpts) return;
+    const cloneOption = (val, fallback) => (
+      val && typeof val === 'object' ? JSON.parse(JSON.stringify(val)) : (val ?? fallback)
+    );
     if (typeof this._chart.options === 'function') {
       const opts = this._chart.options();
       this._savedChartOpts = {
-        handleScroll: opts?.handleScroll ?? true,
-        handleScale: opts?.handleScale ?? true,
+        handleScroll: cloneOption(opts?.handleScroll, true),
+        handleScale: cloneOption(opts?.handleScale, true),
       };
     } else {
       this._savedChartOpts = { handleScroll: true, handleScale: true };

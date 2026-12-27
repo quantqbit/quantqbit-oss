@@ -304,6 +304,45 @@ describe('InteractiveDrawingsPrimitive pointer, touch, lock restore & custom too
 
     primitive.destroy();
   });
+
+  test('deep-clones mutable LWC handleScroll/handleScale objects so pan/zoom never locks permanently', () => {
+    const env = makeMockChartEnv();
+    // Simulate Lightweight Charts v5 mutating the returned options object in-place on applyOptions
+    const internalOpts = {
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+    };
+    env.chart.options = () => internalOpts;
+    env.chart.applyOptions = (next) => {
+      if (next.handleScroll === false) {
+        Object.keys(internalOpts.handleScroll).forEach((k) => { internalOpts.handleScroll[k] = false; });
+      } else if (next.handleScroll && typeof next.handleScroll === 'object') {
+        Object.assign(internalOpts.handleScroll, next.handleScroll);
+      }
+      if (next.handleScale === false) {
+        Object.keys(internalOpts.handleScale).forEach((k) => { internalOpts.handleScale[k] = false; });
+      } else if (next.handleScale && typeof next.handleScale === 'object') {
+        Object.assign(internalOpts.handleScale, next.handleScale);
+      }
+    };
+
+    const primitive = new InteractiveDrawingsPrimitive({ activeTool: 'fixed_range_vp' });
+    primitive.attached({ chart: env.chart, series: env.series, requestUpdate: () => {} });
+
+    // Point 1 locks chart (mutates internalOpts to all false)
+    env.el.dispatch('pointerdown', { clientX: 60, clientY: 150, pointerType: 'mouse', pointerId: 1 });
+    expect(internalOpts.handleScroll.mouseWheel).toBe(false);
+    expect(internalOpts.handleScale.mouseWheel).toBe(false);
+
+    // Point 2 completes FRVP and MUST restore all true flags
+    env.el.dispatch('pointerdown', { clientX: 160, clientY: 150, pointerType: 'mouse', pointerId: 1 });
+    expect(internalOpts.handleScroll.mouseWheel).toBe(true);
+    expect(internalOpts.handleScroll.pressedMouseMove).toBe(true);
+    expect(internalOpts.handleScale.mouseWheel).toBe(true);
+    expect(internalOpts.handleScale.pinch).toBe(true);
+
+    primitive.destroy();
+  });
 });
 
 describe('the type file', () => {
