@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quantqbit-patterns"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find candlestick, chart and harmonic patterns in OHLC candles, with the exact points to draw them."
 readme = "README.md"
 license = "MIT"

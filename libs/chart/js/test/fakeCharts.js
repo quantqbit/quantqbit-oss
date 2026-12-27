@@ -131,6 +131,8 @@ export const createSeriesMarkers = (series, markers, options) => {
 };
 
 export const CandlestickSeries = 'Candlestick';
+export const BarSeries = 'Bar';
+export const BaselineSeries = 'Baseline';
 export const LineSeries = 'Line';
 export const AreaSeries = 'Area';
 export const HistogramSeries = 'Histogram';

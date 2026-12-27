@@ -2,6 +2,15 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/). Versions follow [Semantic Versioning](https://semver.org/). While the version starts with `0.`, a minor version may change the API.
 
+## 0.3.0
+
+Everything here is additive and optional. Existing defaults (`chartType="candlestick"`, `volumeProfileMode="lookback"`) stay unchanged.
+
+- **Fractional-overlap & multi-mode Volume Profile**: exact partial-bin overlap with volume conservation, dual-bin Value Area expansion, midpoint POC tie-breaking, HVN/LVN detection, external `volumeSource` support (for spot indices backed by futures/options volume without falling back to synthetic volume), `VolumeProfileAccumulator`, `computeFixedRangeVolumeProfile`, `computeDevelopingVolumeProfile`, `computeRollingVolumeProfile`, and `computeSessionVolumeProfiles` with Naked POC tracking.
+- **Throttled visible-range Volume Profile**: `volumeProfileMode="visible"` (plus `'fixed'`, `'session'`, `'rolling'`) on `<Chart>` with `volumeProfileRange`, `volumeProfileBins`, `volumeProfileSource`, and `volumeProfileOptions`.
+- **Additional chart modes**: `hollow_candlestick`, `bars` (OHLC), `area`, `baseline` (with `baselineValue`), and `renko` (via causal `RenkoBuilder` / `toRenko` / `mapSourceTimeToRenkoTime` with explicit reversal semantics and source-bar mapping).
+- **Synchronized percentage comparison**: `comparisonMode="percent"` and `comparisonAnchor` (`'first_visible' | 'first_bar' | number`), normalizing `data` and right-scale price-pane `series` together using `alignComparisonSeries` / `normalizeSeriesToPercent` / `formatPercent`.
+
 ## 0.2.2
 
 One fix, the rest of what 0.2.1 started:

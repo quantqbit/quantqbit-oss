@@ -12,8 +12,10 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Union
 
 from .candle import CandleData
 from .candlestick_patterns import CandlestickPatternDetector
+from .channels_divergence import DivergenceDetector, RegressionChannelDetector
 from .chart_patterns import ChartPatternDetector
 from .market_structure import MarketStructureAnalyzer
+from .smc import SMCDetector
 from .types import ChartPatternResult
 
 FORMAT = "quantqbit-patterns/1"
@@ -98,16 +100,56 @@ def to_drawable(
     return out
 
 
+def _geometry_to_time(geom: Any, at: Any) -> Any:
+    if not (isinstance(geom, dict) and geom.get("unit") != "time"):
+        return geom
+    g: Dict[str, Any] = {}
+    for key, value in geom.items():
+        if _is_point_list(value):
+            g[key] = [[at(pt[0]), float(pt[1])] for pt in value]
+        else:
+            g[key] = value
+    g["unit"] = "time"
+    return g
+
+
+def _make_at(ts: List[int]):
+    n = len(ts)
+
+    def at(idx: Any) -> Optional[int]:
+        if idx is None or n == 0:
+            return None
+        try:
+            i = max(0, min(n - 1, int(round(float(idx)))))
+        except (TypeError, ValueError):
+            return None
+        return ts[i]
+
+    return at
+
+
+def _convert_entry_geometries(entry: Dict[str, Any], at: Any) -> Dict[str, Any]:
+    out = dict(entry)
+    if isinstance(out.get("geometry"), dict):
+        out["geometry"] = _geometry_to_time(out["geometry"], at)
+    return out
+
+
 def scan(
     candles: CandlesInput,
     *,
     chart: bool = True,
     candlestick: bool = True,
     structure: bool = False,
+    smc: bool = False,
+    regression: bool = False,
+    divergence: bool = False,
     lookback: int = 50,
     tolerance: float = 0.02,
     include_harmonics: bool = True,
     swing_lookback: int = 5,
+    regression_window: int = 50,
+    pivot_lookback: int = 5,
 ) -> Dict[str, Any]:
     """
     Run the detectors on a list of candles and return one JSON-ready dict.
@@ -121,9 +163,13 @@ def scan(
     - `chart_patterns`: shapes with times, ready to draw.
     - `candle_patterns`: one entry per candlestick pattern, with its candle's time.
     - `market_structure`: swings, structure breaks and trendlines (only if `structure=True`).
+    - `smc`: order blocks, FVGs, liquidity sweeps and dealing range (only if `smc=True`).
+    - `regression_channels`: OLS linear regression channels (only if `regression=True`).
+    - `divergences`: regular and hidden RSI/MACD divergences (only if `divergence=True`).
     """
     data = _as_candle_data(candles)
     ts = _timestamps(data)
+    at = _make_at(ts)
     report: Dict[str, Any] = {
         "format": FORMAT,
         "candles_count": len(ts),
@@ -139,4 +185,20 @@ def scan(
         report["candle_patterns"] = [p.to_dict() for p in CandlestickPatternDetector().detect_all(data)]
     if structure:
         report["market_structure"] = MarketStructureAnalyzer(swing_lookback=swing_lookback).analyze(data).to_dict()
+    if smc:
+        raw_smc = SMCDetector(swing_lookback=swing_lookback).analyze(data).to_dict()
+        report["smc"] = {
+            "order_blocks": [_convert_entry_geometries(ob, at) for ob in raw_smc["order_blocks"]],
+            "fair_value_gaps": [_convert_entry_geometries(fg, at) for fg in raw_smc["fair_value_gaps"]],
+            "liquidity_sweeps": [_convert_entry_geometries(sw, at) for sw in raw_smc["liquidity_sweeps"]],
+            "dealing_range": (
+                _convert_entry_geometries(raw_smc["dealing_range"], at) if raw_smc["dealing_range"] else None
+            ),
+        }
+    if regression:
+        channels = RegressionChannelDetector(window=regression_window).detect_latest(data)
+        report["regression_channels"] = [_convert_entry_geometries(ch.to_dict(), at) for ch in channels]
+    if divergence:
+        divs = DivergenceDetector(pivot_left=pivot_lookback, pivot_right=pivot_lookback).detect_all(data)
+        report["divergences"] = [_convert_entry_geometries(d.to_dict(), at) for d in divs]
     return report

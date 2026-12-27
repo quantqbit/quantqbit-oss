@@ -62,6 +62,14 @@ export interface ChartTheme {
   up: string;
   down: string;
   line: string;
+  areaTop?: string;
+  areaBottom?: string;
+  baselineTopLine?: string;
+  baselineTopFill1?: string;
+  baselineTopFill2?: string;
+  baselineBottomLine?: string;
+  baselineBottomFill1?: string;
+  baselineBottomFill2?: string;
   priceLine: string;
   ema: string;
   volumeUp: string;
@@ -90,7 +98,7 @@ export declare function resolveTheme(theme?: ThemeInput): ChartTheme;
 
 // ── Series, levels, markers ───────────────────────────────────────────────────────────────
 
-export type ChartSeriesType = 'line' | 'area' | 'histogram' | 'candlestick';
+export type ChartSeriesType = 'line' | 'area' | 'baseline' | 'bars' | 'histogram' | 'candlestick';
 
 /** One entry of the `series` prop. */
 export interface SeriesConfig {
@@ -220,7 +228,15 @@ export interface ChartProps {
   /** Extra series, by id. */
   series?: Record<string, SeriesConfig> | null;
   /** How `data` is drawn. Defaults to 'candlestick'. */
-  chartType?: 'candlestick' | 'heikin_ashi' | 'line';
+  chartType?: 'candlestick' | 'hollow_candlestick' | 'heikin_ashi' | 'bars' | 'line' | 'area' | 'baseline' | 'renko';
+  /** Reference price for 'baseline' chartType. Defaults to the first bar's close. */
+  baselineValue?: number | null;
+  /** Options when `chartType` is 'renko'. */
+  renkoOptions?: RenkoOptions | null;
+  /** Set 'percent' to normalize `data` and right-scale price-pane `series` onto a synchronized % scale. */
+  comparisonMode?: 'none' | 'percent';
+  /** Anchor timestamp or policy for `comparisonMode="percent"`. */
+  comparisonAnchor?: 'first_visible' | 'first_bar' | number;
   /** Shown as the first line of the tooltip. */
   title?: string;
   /** Candle size. Defaults to '1min'. */
@@ -255,8 +271,25 @@ export interface ChartProps {
   fibonacciLookback?: number;
   /** Your own Fibonacci levels (ratio, colour, label) in place of the built-in seven. */
   fibonacciLevels?: FibLevel[] | null;
-  /** Number of newest candles the volume profile looks at. Defaults to 55. */
+  /** Number of newest candles the volume profile looks at in 'lookback' mode. Defaults to 55. */
   volumeProfileLookback?: number;
+  /** Volume profile calculation mode. Defaults to 'lookback' for backwards compatibility. */
+  volumeProfileMode?: 'lookback' | 'visible' | 'fixed' | 'session' | 'rolling';
+  /** Time range (Unix seconds) used when `volumeProfileMode` is 'fixed'. */
+  volumeProfileRange?: { from: number; to: number } | null;
+  /** Number of price bins for volume profile. Defaults to 24. */
+  volumeProfileBins?: number;
+  /** External volume source (e.g. futures/options volume bars or lookup function) for symbols without traded volume. */
+  volumeProfileSource?: VolumeSource | null;
+  /** Additional volume profile rendering & calculation options. */
+  volumeProfileOptions?: VolumeProfileOptions & {
+    showDeveloping?: boolean;
+    showNakedPOC?: boolean;
+    showHVN?: boolean;
+    showLVN?: boolean;
+    throttleMs?: number;
+    windowBars?: number;
+  } | null;
   /** Your own number format for the volume written on the volume-profile bars. */
   volumeProfileFormat?: ((volume: number) => string) | null;
   verticalLines?: VerticalLine[] | null;
@@ -383,6 +416,51 @@ export declare function createCrosshairTimeFormatter(context: LabelContext): (ti
 
 export declare function toHeikinAshi(bars: Candle[]): Candle[];
 export declare function nextHeikinAshi(previous: Candle | null, bar: Candle): Candle | null;
+
+export interface RenkoOptions {
+  boxSize?: number | 'atr' | { mode: 'atr_full'; period?: number };
+  atrPeriod?: number;
+  atrSeedBars?: number;
+  source?: 'close' | 'high_low';
+  reversalBricks?: number;
+  wicks?: boolean;
+  maxBricks?: number;
+}
+export interface RenkoBrick extends Candle {
+  volume: number;
+  direction: 1 | -1;
+  brickIndex: number;
+  sourceStartIndex: number;
+  sourceEndIndex: number;
+  sourceStartTime: number;
+  sourceEndTime: number;
+  subBrickIndex: number;
+  isSyntheticTime: boolean;
+}
+export interface RenkoResult {
+  bricks: RenkoBrick[];
+  boxSize: number;
+  brickToSource: Array<{
+    brickIndex: number;
+    sourceStartIndex: number;
+    sourceEndIndex: number;
+    sourceStartTime: number;
+    sourceEndTime: number;
+  }>;
+  sourceToBricks: number[][];
+}
+export declare class RenkoBuilder {
+  boxSize: number;
+  bricks: RenkoBrick[];
+  brickToSource: RenkoResult['brickToSource'];
+  sourceToBricks: number[][];
+  constructor(options: RenkoOptions & { boxSize: number });
+  push(candle: Candle): RenkoBrick[];
+  result(): RenkoResult;
+}
+export declare function toRenko(candles: Candle[], options?: RenkoOptions): RenkoResult;
+export declare function mapSourceTimeToRenkoTime(sourceTime: number, renkoResult: RenkoResult): number | null;
+
 export declare function computeEMA(bars: Array<{ time: number; close: number }>, period: number): Point[];
 
 export interface FibLevel {
@@ -404,12 +482,38 @@ export declare function computeFibonacci(
   levels?: FibLevel[],
 ): FibonacciResult | null;
 
+export type VolumeSource =
+  | Array<{ time: number; volume?: number; value?: number }>
+  | ((candle: Candle, index: number) => number);
+
+export interface VolumeProfileOptions {
+  bins?: number;
+  valueAreaPercent?: number;
+  distribution?: 'fractional' | 'uniform';
+  valueAreaStep?: 'dual' | 'single';
+  hvnThreshold?: number;
+  lvnThreshold?: number;
+  volumeSource?: VolumeSource | null;
+  sourceLabel?: string | null;
+}
+
+export interface VolumeNode {
+  bin: number;
+  price: number;
+  priceLow: number;
+  priceHigh: number;
+  totalVolume: number;
+  ratioToMean: number;
+}
+
 export interface VolumeProfileBin {
   buyVolume: number;
   sellVolume: number;
   totalVolume: number;
   inValueArea: boolean;
   isPOC: boolean;
+  isHVN?: boolean;
+  isLVN?: boolean;
 }
 export interface VolumeProfile {
   bins: VolumeProfileBin[];
@@ -420,14 +524,79 @@ export interface VolumeProfile {
   /** Point of control: the price with the most volume. */
   poc: number;
   maxVolume: number;
+  totalVolume: number;
   priceLow: number;
   priceHigh: number;
   binSize: number;
   pocBin: number;
   vahBin: number;
   valBin: number;
+  hvns: VolumeNode[];
+  lvns: VolumeNode[];
+  distribution: 'fractional' | 'uniform';
+  valueAreaStep: 'dual' | 'single';
+  sourceLabel: string | null;
+  matchedBars: number;
+  unmatchedBars: number;
 }
-export declare function computeVolumeProfile(candles: Candle[], bins?: number, valueAreaPercent?: number): VolumeProfile | null;
+export interface FixedRangeVolumeProfile extends VolumeProfile {
+  startTime: number;
+  endTime: number;
+  barCount: number;
+}
+export interface DevelopingVolumePoint {
+  time: number;
+  index: number;
+  poc: number;
+  vah: number;
+  val: number;
+  totalVolume: number;
+}
+export interface SessionVolumeProfileEntry {
+  date: string;
+  startTime: number;
+  endTime: number;
+  barCount: number;
+  profile: VolumeProfile;
+  nakedPOC: boolean;
+  mitigatedTime: number | null;
+}
+export interface NakedPOC {
+  date: string;
+  price: number;
+  startTime: number;
+  endTime: number;
+}
+export interface SessionVolumeProfilesResult {
+  sessions: SessionVolumeProfileEntry[];
+  nakedPOCs: NakedPOC[];
+}
+export declare function computeVolumeProfile(
+  candles: Candle[],
+  binsOrOptions?: number | VolumeProfileOptions,
+  valueAreaPercent?: number,
+): VolumeProfile | null;
+export declare class VolumeProfileAccumulator {
+  constructor(options?: VolumeProfileOptions);
+  push(candle: Candle): VolumeProfile | null;
+  profile(): VolumeProfile | null;
+}
+export declare function computeFixedRangeVolumeProfile(
+  candles: Candle[],
+  options: VolumeProfileOptions & { fromTime?: number; toTime?: number; from?: number; to?: number },
+): FixedRangeVolumeProfile | null;
+export declare function computeDevelopingVolumeProfile(
+  candles: Candle[],
+  options?: VolumeProfileOptions,
+): DevelopingVolumePoint[];
+export declare function computeRollingVolumeProfile(
+  candles: Candle[],
+  options?: VolumeProfileOptions & { windowBars?: number; minBars?: number },
+): DevelopingVolumePoint[];
+export declare function computeSessionVolumeProfiles(
+  candles: Candle[],
+  options?: VolumeProfileOptions & { timeZone?: string; session?: Session | null },
+): SessionVolumeProfilesResult;
 
 // ── Series helpers ────────────────────────────────────────────────────────────────────────
 
@@ -441,6 +610,35 @@ export declare function alignMarkersToSeriesData<M extends { time: number }>(
 export declare function sameCandleArray(a: unknown, b: unknown): boolean;
 export declare function sameTimeArray(a: unknown, b: unknown): boolean;
 export declare function sameSeriesConfig(a: unknown, b: unknown): boolean;
+
+export interface NormalizedPercentResult {
+  data: Point[];
+  basePrice: number | null;
+  baseTime: number | null;
+}
+export interface ComparisonAlignOptions {
+  anchorTime?: number | null;
+  visibleFrom?: number | null;
+  anchorPolicy?: 'primary' | 'common';
+  primaryId?: string | null;
+  missingMode?: 'whitespace' | 'carry_forward' | 'omit';
+}
+export interface AlignedComparisonResult {
+  anchorTime: number | null;
+  timeline: number[];
+  series: Record<string, Array<{ time: number; value?: number }>>;
+  basePrices: Record<string, { basePrice: number | null; baseTime: number | null }>;
+}
+export declare function normalizeSeriesToPercent(
+  points: Array<{ time: number; close?: number; value?: number }>,
+  anchorTime?: number | null,
+  options?: { fallbackToFirst?: boolean },
+): NormalizedPercentResult;
+export declare function alignComparisonSeries(
+  seriesMap: Record<string, Array<{ time: number; close?: number; value?: number }>>,
+  options?: ComparisonAlignOptions,
+): AlignedComparisonResult;
+export declare function formatPercent(value: number): string;
 
 // ── Drawing layers ────────────────────────────────────────────────────────────────────────
 
@@ -481,12 +679,21 @@ export interface VolumeProfileDrawOptions {
   /** "r, g, b" */
   sellColor?: string;
   pocColor?: string;
+  hvnColor?: string;
+  lvnColor?: string;
+  developingPocColor?: string;
+  developingVaColor?: string;
+  nakedPocColor?: string;
   textColor?: string;
   fontFamily?: string;
   /** Widest bar as a share of the pane width. Defaults to 0.22. */
   maxWidthRatio?: number;
   barHeight?: number;
   showText?: boolean;
+  showHVN?: boolean;
+  showLVN?: boolean;
+  showDeveloping?: boolean;
+  showNakedPOC?: boolean;
   formatVolume?: (volume: number) => string;
 }
 export declare class VolumeProfilePrimitive implements ISeriesPrimitive<Time> {
@@ -495,7 +702,10 @@ export declare class VolumeProfilePrimitive implements ISeriesPrimitive<Time> {
   detached(): void;
   updateAllViews(): void;
   paneViews(): ReturnType<NonNullable<ISeriesPrimitive<Time>['paneViews']>>;
-  setData(profile: VolumeProfile | null): void;
+  setData(profile: VolumeProfile | null, anchorRange?: { startTime: number; endTime: number } | null): void;
+  setSessions(sessions: SessionVolumeProfileEntry[] | null): void;
+  setDeveloping(points: DevelopingVolumePoint[] | null): void;
+  setNakedPOCs(nakedPOCs: NakedPOC[] | null): void;
   setOptions(options: VolumeProfileDrawOptions): void;
 }
 

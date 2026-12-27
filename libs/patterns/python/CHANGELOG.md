@@ -2,7 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/). Versions follow [Semantic Versioning](https://semver.org/). While the version starts with `0.`, a minor version may change the API.
 
-## Unreleased
+## 0.2.0
+
+- **Causal, non-repainting market structure**: rewrote swing and BOS/CHoCH tracking in `MarketStructureAnalyzer` / `MarketStructureIncremental` so confirmed swings are immutable and never overwritten or erased by later same-side extremes. Added distinct `pivot_time`, `confirmed_at` and `available_at` fields, `StructureResult.as_of(cutoff, by=...)`, and fixed trailing look-ahead clamping in `detect_supply_demand_zones`.
+- **Causal SMC (`SMCDetector` / `SMCIncremental`)**: confirmed order blocks (strength, freshness, mitigation, invalidation, lifecycle events), shrinking fair value gaps (gap size, ATR-normalized size, monotonic fill percentage), liquidity sweeps (sweep depth, rejection strength), and premium/discount dealing range with bounded O(N) active-zone pruning.
+- **OLS Linear Regression Channels & Divergences**: `RegressionChannelDetector` / `compute_regression_channel` (with O(N) drift-free rolling features), pure-NumPy causal `compute_rsi` and `compute_macd`, and `DivergenceDetector` (regular and hidden RSI/MACD divergences with confirmation delay and invalidation tracking).
+- Extended `scan()` with opt-in `smc=False`, `regression=False`, and `divergence=False` flags (default output unchanged) plus causal `filter_as_of` / `filter_smc_as_of` helpers.
 
 ## 0.1.0
 

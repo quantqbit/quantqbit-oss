@@ -153,7 +153,7 @@ export declare class PatternShapesPrimitive implements ISeriesPrimitive<Time> {
 export type GeometryPoint = [number, number];
 
 export interface PatternGeometry {
-  kind: 'channel' | 'pivots' | 'harmonic' | 'diamond' | 'cup_handle' | 'curve' | 'island' | (string & {});
+  kind: 'channel' | 'pivots' | 'harmonic' | 'diamond' | 'cup_handle' | 'curve' | 'island' | 'zone' | 'line' | (string & {});
   unit?: 'time' | 'index';
   [key: string]: unknown;
 }
@@ -215,6 +215,32 @@ export interface PatternsToShapesOptions {
 
 /** Turn `report.chart_patterns` into shapes for `PatternShapesPrimitive`. */
 export declare function patternsToShapes(patterns: ChartPattern[], options?: PatternsToShapesOptions): Shape[];
+
+export interface SmcToShapesOptions {
+  candles?: CandleLike[] | null;
+  showOrderBlocks?: boolean;
+  showFVG?: boolean;
+  showSweeps?: boolean;
+  showDealingRange?: boolean;
+  includeInvalidated?: boolean;
+}
+
+/** Turn `report.smc` into drawable zone shapes for `PatternShapesPrimitive`. */
+export declare function smcToShapes(smcReport: Record<string, unknown> | null | undefined, options?: SmcToShapesOptions): Shape[];
+
+/** Turn `report.regression_channels` into drawable channel shapes. */
+export declare function regressionToShapes(channels: ChartPattern[], options?: PatternsToShapesOptions): Shape[];
+
+export interface DivergencesToShapesOptions {
+  candles?: CandleLike[] | null;
+  includeInvalidated?: boolean;
+}
+
+/** Turn `report.divergences` into drawable connector line shapes. */
+export declare function divergencesToShapes(
+  divergences: Array<Record<string, unknown>>,
+  options?: DivergencesToShapesOptions,
+): Shape[];
 
 export interface CandleMarkersOptions {
   /** Only needed when patterns carry no `timestamp`. */

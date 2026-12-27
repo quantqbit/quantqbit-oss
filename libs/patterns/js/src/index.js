@@ -1,6 +1,6 @@
 export { PatternShapesPrimitive } from './PatternShapesPrimitive.js';
 export { drawShapes, DEFAULT_DRAW_OPTIONS } from './drawShapes.js';
-export { patternsToShapes } from './patternsToShapes.js';
+export { patternsToShapes, smcToShapes, regressionToShapes, divergencesToShapes } from './patternsToShapes.js';
 export { candlePatternsToMarkers, candlePatternsToBoxes } from './candlePatterns.js';
 export {
   PATTERN_PALETTE,

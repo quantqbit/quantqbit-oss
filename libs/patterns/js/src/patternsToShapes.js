@@ -63,7 +63,7 @@ export function patternsToShapes(patterns, options = {}) {
       source: cp,
     };
 
-    // 1. Channel: triangles, wedges, rectangles, flags, pennants.
+    // 1. Channel: triangles, wedges, rectangles, flags, pennants, regression channels.
     if (geom?.kind === 'channel' && isPairList(geom.upper) && isPairList(geom.lower)) {
       const [u0, u1] = [pt(geom.upper[0]), pt(geom.upper[1])];
       const [l0, l1] = [pt(geom.lower[0]), pt(geom.lower[1])];
@@ -71,6 +71,9 @@ export function patternsToShapes(patterns, options = {}) {
       const extraLines = [];
       if (isPairList(geom.pole)) {
         extraLines.push({ points: [pt(geom.pole[0]), pt(geom.pole[1])], dashed: true, lineWidth: 2 });
+      }
+      if (isPairList(geom.midline)) {
+        extraLines.push({ points: [pt(geom.midline[0]), pt(geom.midline[1])], dashed: true, lineWidth: 1.5 });
       }
       shapes.push({ ...base, kind: 'channel', points: [u0, u1, l1, l0], edges: [[0, 1], [3, 2]], extraLines });
       return;
@@ -207,6 +210,47 @@ export function patternsToShapes(patterns, options = {}) {
       return;
     }
 
+    // 7b. Zone: rectangular SMC zones (order blocks, FVGs, liquidity sweeps, dealing range).
+    if (geom?.kind === 'zone' && isPairList(geom.box)) {
+      const a = pt(geom.box[0]);
+      const b = pt(geom.box[1]);
+      const t0 = Math.min(a.time, b.time);
+      const t1 = Math.max(a.time, b.time);
+      const hi = Math.max(a.price, b.price);
+      const lo = Math.min(a.price, b.price);
+      const extraLines = [];
+      if (isPairList(geom.midline)) {
+        extraLines.push({ points: geom.midline.map(pt), dashed: true, lineWidth: 1.3 });
+      }
+      shapes.push({
+        ...base,
+        kind: 'zone',
+        points: [
+          { time: t0, price: hi },
+          { time: t1, price: hi },
+          { time: t1, price: lo },
+          { time: t0, price: lo },
+        ],
+        edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
+        extraLines,
+        lineWidth: 1.6,
+      });
+      return;
+    }
+
+    // 7c. Line: connector lines such as oscillator divergences.
+    if (geom?.kind === 'line' && isPairList(geom.points)) {
+      const linePts = geom.points.map(pt);
+      shapes.push({
+        ...base,
+        kind: 'line',
+        points: linePts,
+        edges: chain(linePts.length),
+        lineWidth: 2.0,
+      });
+      return;
+    }
+
     // 8. No geometry (for example exhaustion gaps): a dashed level over the pattern's bars.
     if (!hasCandles) return;
     const s = clampIdx(sIdx);
@@ -244,4 +288,161 @@ function chain(count) {
 function defaultLabel(pattern) {
   const icon = pattern.signal === 'bullish' ? '▲' : pattern.signal === 'bearish' ? '▼' : '◆';
   return `${icon} ${formatPatternName(pattern.name)}`;
+}
+
+const SMC_COLORS = {
+  obBull: { stroke: '#26A69A', fill: 'rgba(38, 166, 154, 0.16)' },
+  obBear: { stroke: '#EF5350', fill: 'rgba(239, 83, 80, 0.16)' },
+  fvgBull: { stroke: '#42A5F5', fill: 'rgba(66, 165, 245, 0.14)' },
+  fvgBear: { stroke: '#FFA726', fill: 'rgba(255, 167, 38, 0.14)' },
+  sweepBull: { stroke: '#00E676', fill: 'rgba(0, 230, 118, 0.14)' },
+  sweepBear: { stroke: '#FF5252', fill: 'rgba(255, 82, 82, 0.14)' },
+  range: { stroke: '#90A4AE', fill: 'rgba(144, 164, 174, 0.08)' },
+};
+
+/**
+ * Convert an SMC report (`report.smc`) into drawable zone shapes.
+ * @param {object} smcReport
+ * @param {object} [options]
+ */
+export function smcToShapes(smcReport, options = {}) {
+  if (!smcReport || typeof smcReport !== 'object') return [];
+  const {
+    candles = null,
+    showOrderBlocks = true,
+    showFVG = true,
+    showSweeps = true,
+    showDealingRange = false,
+    includeInvalidated = false,
+  } = options;
+  const hasCandles = Array.isArray(candles) && candles.length > 0;
+  const clampIdx = (i) => Math.max(0, Math.min(candles.length - 1, Math.round(Number(i || 0))));
+  const toPoint = (timed) => ([x, price]) => ({
+    time: timed ? Number(x) : candles[clampIdx(x)].time,
+    price: Number(price),
+  });
+  const shapes = [];
+
+  const pushZone = (entry, colors, label, dashed = false) => {
+    const geom = entry?.geometry;
+    if (!geom || !isPairList(geom.box)) return;
+    const timed = geom.unit === 'time';
+    if (!timed && !hasCandles) return;
+    const pt = toPoint(timed);
+    const a = pt(geom.box[0]);
+    const b = pt(geom.box[1]);
+    const t0 = Math.min(a.time, b.time);
+    const t1 = Math.max(a.time, b.time);
+    const hi = Math.max(a.price, b.price);
+    const lo = Math.min(a.price, b.price);
+    const extraLines = [];
+    if (isPairList(geom.midline)) {
+      extraLines.push({ points: geom.midline.map(pt), dashed: true, lineWidth: 1.2, color: colors.stroke });
+    }
+    shapes.push({
+      kind: 'zone',
+      points: [
+        { time: t0, price: hi },
+        { time: t1, price: hi },
+        { time: t1, price: lo },
+        { time: t0, price: lo },
+      ],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
+      extraLines,
+      strokeColor: colors.stroke,
+      fillColor: colors.fill,
+      lineWidth: 1.4,
+      dashed,
+      label,
+      labelPosition: entry.direction === 'bullish' ? 'below' : 'above',
+      source: entry,
+    });
+  };
+
+  if (showOrderBlocks && Array.isArray(smcReport.order_blocks)) {
+    smcReport.order_blocks.forEach((ob) => {
+      if (!includeInvalidated && ob.status === 'invalidated') return;
+      const c = ob.direction === 'bullish' ? SMC_COLORS.obBull : SMC_COLORS.obBear;
+      const pct = Math.round((ob.mitigation_pct || 0) * 100);
+      pushZone(ob, c, `${ob.direction === 'bullish' ? '▲' : '▼'} OB ${ob.status}${pct > 0 ? ` ${pct}%` : ''}`, ob.status === 'mitigated');
+    });
+  }
+  if (showFVG && Array.isArray(smcReport.fair_value_gaps)) {
+    smcReport.fair_value_gaps.forEach((fg) => {
+      if (!includeInvalidated && (fg.status === 'invalidated' || fg.status === 'filled')) return;
+      const c = fg.direction === 'bullish' ? SMC_COLORS.fvgBull : SMC_COLORS.fvgBear;
+      pushZone(fg, c, `FVG ${fg.direction === 'bullish' ? '↑' : '↓'}`, fg.status === 'partial');
+    });
+  }
+  if (showSweeps && Array.isArray(smcReport.liquidity_sweeps)) {
+    smcReport.liquidity_sweeps.forEach((sw) => {
+      const c = sw.direction === 'bullish' ? SMC_COLORS.sweepBull : SMC_COLORS.sweepBear;
+      pushZone(sw, c, `Sweep ${sw.direction === 'bullish' ? 'SSL' : 'BSL'}`, true);
+    });
+  }
+  if (showDealingRange && smcReport.dealing_range) {
+    pushZone(smcReport.dealing_range, SMC_COLORS.range, `Range (${smcReport.dealing_range.zone_state})`, true);
+  }
+  return shapes;
+}
+
+/**
+ * Convert OLS regression channels (`report.regression_channels`) into drawable shapes.
+ * @param {Array<object>} channels
+ * @param {object} [options]
+ */
+export function regressionToShapes(channels, options = {}) {
+  if (!Array.isArray(channels) || channels.length === 0) return [];
+  return patternsToShapes(
+    channels.map((ch) => ({
+      ...ch,
+      name: ch.name || 'linear_regression_channel',
+      signal: ch.signal || (ch.slope > 0 ? 'bullish' : ch.slope < 0 ? 'bearish' : 'neutral'),
+    })),
+    {
+      ...options,
+      minBars: 1,
+      label: options.label || ((ch) => `Reg R²=${Number(ch.r_squared ?? 0).toFixed(2)}`),
+    },
+  );
+}
+
+/**
+ * Convert oscillator divergences (`report.divergences`) into drawable connector line shapes.
+ * @param {Array<object>} divergences
+ * @param {object} [options]
+ */
+export function divergencesToShapes(divergences, options = {}) {
+  if (!Array.isArray(divergences) || divergences.length === 0) return [];
+  const { candles = null, includeInvalidated = true } = options;
+  const hasCandles = Array.isArray(candles) && candles.length > 0;
+  const clampIdx = (i) => Math.max(0, Math.min(candles.length - 1, Math.round(Number(i || 0))));
+  const shapes = [];
+
+  divergences.forEach((div) => {
+    if (!div || (!includeInvalidated && div.invalidated_index != null)) return;
+    const geom = div.geometry;
+    if (!geom || !isPairList(geom.points)) return;
+    const timed = geom.unit === 'time';
+    if (!timed && !hasCandles) return;
+    const pts = geom.points.map(([x, price]) => ({
+      time: timed ? Number(x) : candles[clampIdx(x)].time,
+      price: Number(price),
+    }));
+    const isBull = div.direction === 'bullish';
+    const color = isBull ? '#00E676' : '#FF5252';
+    const kindTag = div.divergence_type === 'hidden' ? 'H' : 'R';
+    shapes.push({
+      kind: 'line',
+      points: pts,
+      edges: chain(pts.length),
+      strokeColor: color,
+      lineWidth: 2.0,
+      dashed: div.divergence_type === 'hidden',
+      label: `${String(div.indicator || '').toUpperCase()} ${kindTag}-${isBull ? 'Bull' : 'Bear'}`,
+      labelPosition: isBull ? 'below' : 'above',
+      source: div,
+    });
+  });
+  return shapes;
 }

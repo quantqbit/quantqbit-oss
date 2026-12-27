@@ -165,3 +165,27 @@ test('keyboard shortcuts work only while the chart has focus', async ({ page }) 
   await page.keyboard.press('f');
   expect((await snap(page)).equals(idle)).toBe(false);
 });
+
+test('new chart styles (hollow, bars, area, baseline, renko) draw without errors', async ({ page }) => {
+  const prev = await snap(page);
+  for (const mode of ['hollow_candlestick', 'bars', 'area', 'baseline', 'renko']) {
+    await page.locator('[data-control="chartType"]').selectOption(mode);
+    const shot = await snap(page);
+    expect(shot.equals(prev)).toBe(false);
+  }
+});
+
+test('interactive drawings place an hline and undo/redo updates the canvas', async ({ page }) => {
+  const before = await snap(page);
+  await page.locator('[data-tool="hline"]').click();
+  const box = await chartBox(page).boundingBox();
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await expect.poll(async () => (await demo(page)).drawings).toBe(1);
+  const drawn = await snap(page);
+  expect(drawn.equals(before)).toBe(false);
+
+  await page.locator('[data-control="undo"]').click();
+  await expect.poll(async () => (await demo(page)).drawings).toBe(0);
+  await page.locator('[data-control="redo"]').click();
+  await expect.poll(async () => (await demo(page)).drawings).toBe(1);
+});

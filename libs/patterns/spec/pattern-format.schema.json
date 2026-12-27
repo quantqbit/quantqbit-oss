@@ -12,7 +12,10 @@
     "last_time": { "type": ["integer", "null"] },
     "chart_patterns": { "type": "array", "items": { "$ref": "#/$defs/chartPattern" } },
     "candle_patterns": { "type": "array", "items": { "$ref": "#/$defs/candlePattern" } },
-    "market_structure": { "type": "object" }
+    "market_structure": { "type": "object" },
+    "smc": { "type": "object" },
+    "regression_channels": { "type": "array", "items": { "type": "object" } },
+    "divergences": { "type": "array", "items": { "type": "object" } }
   },
   "$defs": {
     "price": { "type": ["number", "null"] },
@@ -57,10 +60,11 @@
       "type": "object",
       "required": ["kind"],
       "properties": {
-        "kind": { "enum": ["channel", "pivots", "harmonic", "diamond", "cup_handle", "curve", "island"] },
+        "kind": { "enum": ["channel", "pivots", "harmonic", "diamond", "cup_handle", "curve", "island", "zone", "line"] },
         "unit": { "enum": ["time", "index"], "description": "\"time\" after to_drawable(); absent or \"index\" for raw detector output." },
         "upper": { "$ref": "#/$defs/points" },
         "lower": { "$ref": "#/$defs/points" },
+        "midline": { "$ref": "#/$defs/points" },
         "pole": { "$ref": "#/$defs/points" },
         "pivots": { "$ref": "#/$defs/points" },
         "neckline": { "$ref": "#/$defs/points" },
@@ -74,7 +78,9 @@
         "curve_points": { "$ref": "#/$defs/points" },
         "gap_in": { "$ref": "#/$defs/points" },
         "gap_out": { "$ref": "#/$defs/points" },
-        "island_box": { "$ref": "#/$defs/points" }
+        "island_box": { "$ref": "#/$defs/points" },
+        "box": { "$ref": "#/$defs/points" },
+        "points": { "$ref": "#/$defs/points" }
       },
       "allOf": [
         { "if": { "properties": { "kind": { "const": "channel" } } }, "then": { "required": ["upper", "lower"] } },
@@ -83,7 +89,9 @@
         { "if": { "properties": { "kind": { "const": "diamond" } } }, "then": { "required": ["vertices"] } },
         { "if": { "properties": { "kind": { "const": "cup_handle" } } }, "then": { "required": ["cup_curve", "rim"] } },
         { "if": { "properties": { "kind": { "const": "curve" } } }, "then": { "required": ["curve_points"] } },
-        { "if": { "properties": { "kind": { "const": "island" } } }, "then": { "required": ["island_box"] } }
+        { "if": { "properties": { "kind": { "const": "island" } } }, "then": { "required": ["island_box"] } },
+        { "if": { "properties": { "kind": { "const": "zone" } } }, "then": { "required": ["box"] } },
+        { "if": { "properties": { "kind": { "const": "line" } } }, "then": { "required": ["points"] } }
       ]
     },
     "candlePattern": {

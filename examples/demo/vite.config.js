@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@quantqbit/chart': fromRoot('libs/chart/js/src/index.js'),
+      '@quantqbit/drawings': fromRoot('libs/drawings/js/src/index.js'),
       '@quantqbit/pattern-overlays': fromRoot('libs/patterns/js/src/index.js'),
       '@samples': fromRoot('libs/patterns/spec/samples'),
     },

@@ -8,13 +8,22 @@ export { timeframeToSeconds, timeframeLabel, bucketStart } from './time/timefram
 export { createTickMarkFormatter, createCrosshairTimeFormatter } from './time/axisLabels.js';
 
 export { toHeikinAshi, nextHeikinAshi } from './indicators/heikinAshi.js';
+export { RenkoBuilder, toRenko, mapSourceTimeToRenkoTime } from './indicators/renko.js';
 export { computeEMA } from './indicators/ema.js';
 export { computeFibonacci, FIB_LEVELS } from './indicators/fibonacci.js';
-export { computeVolumeProfile } from './indicators/volumeProfile.js';
+export {
+  VolumeProfileAccumulator,
+  computeDevelopingVolumeProfile,
+  computeFixedRangeVolumeProfile,
+  computeRollingVolumeProfile,
+  computeSessionVolumeProfiles,
+  computeVolumeProfile,
+} from './indicators/volumeProfile.js';
 
 export { ensureStrictAscending } from './series/ascending.js';
 export { alignMarkersToSeriesData } from './series/markers.js';
 export { sameCandleArray, sameTimeArray, sameSeriesConfig } from './series/compare.js';
+export { alignComparisonSeries, normalizeSeriesToPercent, formatPercent } from './series/percentCompare.js';
 
 export { LevelSegmentsPrimitive, levelsToSegments } from './primitives/LevelSegmentsPrimitive.js';
 export { VerticalLinesPrimitive } from './primitives/VerticalLinesPrimitive.js';

@@ -6,7 +6,12 @@ import {
   LevelSegmentsPrimitive,
   VolumeProfilePrimitive,
   computeEMA,
+  computeDevelopingVolumeProfile,
+  computeFixedRangeVolumeProfile,
+  computeRollingVolumeProfile,
+  computeSessionVolumeProfiles,
   computeVolumeProfile,
+  VolumeProfileAccumulator,
   createClock,
   levelsToSegments,
   parseSession,
@@ -71,7 +76,13 @@ export function Example() {
 const clock = createClock('Asia/Kolkata');
 const segments = levelsToSegments(levels, { clock, session: parseSession({ open: '09:15', close: '15:30' }) });
 new LevelSegmentsPrimitive(() => [60]).setSegments(segments);
-new VolumeProfilePrimitive({ showText: false }).setData(computeVolumeProfile(candles));
+new VolumeProfilePrimitive({ showText: false, showHVN: true, showLVN: true, showDeveloping: true, showNakedPOC: true }).setData(computeVolumeProfile(candles));
+const vpAcc = new VolumeProfileAccumulator({ bins: 16, distribution: 'fractional' });
+vpAcc.push(candles[0]);
+computeFixedRangeVolumeProfile(candles, { fromTime: 60, toTime: 60, bins: 8 });
+computeDevelopingVolumeProfile(candles, { bins: 8 });
+computeRollingVolumeProfile(candles, { windowBars: 5, bins: 8 });
+computeSessionVolumeProfiles(candles, { timeZone: 'UTC' });
 computeEMA(candles, 3).map((p) => p.value);
 const seconds: number | null = timeframeToSeconds('1hour');
 void seconds;

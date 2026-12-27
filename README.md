@@ -4,11 +4,12 @@ Charting and market-pattern libraries from [QuantQbit](https://github.com/quantq
 
 | Library | What it does | Install |
 |---|---|---|
-| [`@quantqbit/chart`](libs/chart/js) | A React price chart on top of TradingView's Lightweight Charts. Candles, Heikin-Ashi, extra series and panes, live prices, time zones, price levels, volume profile, Fibonacci, moving average, and a slot for your own drawing layers. | `npm i @quantqbit/chart lightweight-charts` |
-| [`quantqbit-patterns`](libs/patterns/python) | Python. Finds candlestick patterns, chart patterns (triangles, flags, head and shoulders, cup and handle, ...) and harmonic patterns in price candles. Gives the exact points needed to draw each one. | `pip install quantqbit-patterns` |
-| [`@quantqbit/pattern-overlays`](libs/patterns/js) | JavaScript. Draws those patterns on any Lightweight Charts series. Needs no React. | `npm i @quantqbit/pattern-overlays lightweight-charts` |
+| [`@quantqbit/chart`](libs/chart/js) | A React price chart on top of TradingView's Lightweight Charts. Candles, hollow candles, bars, Heikin-Ashi, line, area, baseline, causal Renko, synchronized `%` comparison, extra series and panes, live prices, time zones, price levels, multi-mode fractional-overlap volume profile, Fibonacci, moving average, and a slot for your own drawing layers. | `npm i @quantqbit/chart lightweight-charts` |
+| [`quantqbit-patterns`](libs/patterns/python) | Python. Finds candlestick, chart and harmonic patterns plus causal non-repainting market structure, SMC (order blocks, FVGs, liquidity sweeps, dealing range), OLS regression channels and RSI/MACD divergences. | `pip install quantqbit-patterns` |
+| [`@quantqbit/pattern-overlays`](libs/patterns/js) | JavaScript. Draws those patterns, SMC zones, regression channels and divergences on any Lightweight Charts series. Needs no React. | `npm i @quantqbit/pattern-overlays lightweight-charts` |
+| [`@quantqbit/drawings`](libs/drawings/js) | JavaScript. Interactive drawing tools for Lightweight Charts (trendlines, channels, Fibonacci, anchored VWAP, fixed-range volume profile, risk-reward boxes, magnet, ruler, undo/redo, touch support and multi-chart sync). Zero network or storage I/O. | `npm i @quantqbit/drawings lightweight-charts` |
 
-The three work together, and each also works alone.
+The four work together, and each also works alone.
 
 ```
 your candles ──► quantqbit-patterns (Python) ──► report (JSON) ──► @quantqbit/pattern-overlays ──► shapes on the chart

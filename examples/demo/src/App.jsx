@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chart } from '@quantqbit/chart';
+import { InteractiveDrawingsPrimitive } from '@quantqbit/drawings';
 import {
   PatternShapesPrimitive,
   candlePatternsToBoxes,
@@ -12,8 +13,27 @@ import { SAMPLES } from './samples.js';
 const TIME_ZONES = ['UTC', 'Asia/Kolkata', 'America/New_York', 'Europe/London', 'Asia/Tokyo'];
 const CHART_TYPES = [
   { id: 'candlestick', title: 'Candles' },
+  { id: 'hollow_candlestick', title: 'Hollow' },
   { id: 'heikin_ashi', title: 'Heikin-Ashi' },
+  { id: 'bars', title: 'Bars' },
   { id: 'line', title: 'Line' },
+  { id: 'area', title: 'Area' },
+  { id: 'baseline', title: 'Baseline' },
+  { id: 'renko', title: 'Renko' },
+];
+const VP_MODES = [
+  { id: 'lookback', title: 'Lookback' },
+  { id: 'visible', title: 'Visible' },
+  { id: 'session', title: 'Session' },
+];
+const DRAWING_TOOLS = [
+  { id: '', title: 'Select' },
+  { id: 'trend', title: 'Trend' },
+  { id: 'hline', title: 'H-Line' },
+  { id: 'fib_retracement', title: 'Fib' },
+  { id: 'anchored_vwap', title: 'AVWAP' },
+  { id: 'fixed_range_vp', title: 'Range VP' },
+  { id: 'long_position', title: 'Long R:R' },
 ];
 
 const Toggle = ({ id, label, checked, onChange }) => (
@@ -28,6 +48,10 @@ export default function App() {
   const [theme, setTheme] = useState('dark');
   const [chartType, setChartType] = useState('candlestick');
   const [timeZone, setTimeZone] = useState('UTC');
+  const [vpMode, setVpMode] = useState('lookback');
+  const [activeTool, setActiveTool] = useState('');
+  const [magnetMode, setMagnetMode] = useState('off');
+  const [drawingCount, setDrawingCount] = useState(0);
   const [show, setShow] = useState({
     patterns: true,
     candleMarks: true,
@@ -45,7 +69,6 @@ export default function App() {
   const { candles, report } = sample.data;
   const set = (key) => (value) => setShow((prev) => ({ ...prev, [key]: value }));
 
-  // Shapes for the chart patterns, plus dashed boxes around multi-candle candle patterns
   const shapes = useMemo(() => {
     if (!show.patterns) return [];
     const patternShapes = patternsToShapes(report.chart_patterns, { candles });
@@ -53,12 +76,24 @@ export default function App() {
     return [...patternShapes, ...boxes];
   }, [report, candles, show.patterns, show.candleMarks]);
 
-  // One drawing layer, created once and handed to the chart; only its shapes change
   const layer = useMemo(() => new PatternShapesPrimitive([]), []);
   useEffect(() => {
     layer.setShapes(shapes);
   }, [layer, shapes]);
-  const primitives = useMemo(() => [layer], [layer]);
+
+  const drawingsLayer = useMemo(() => new InteractiveDrawingsPrimitive({
+    onChange: (ev) => setDrawingCount(ev.drawings.length),
+    onToolComplete: () => setActiveTool(''),
+  }), []);
+  useEffect(() => {
+    drawingsLayer.setActiveTool(activeTool || null);
+  }, [drawingsLayer, activeTool]);
+  useEffect(() => {
+    drawingsLayer.setMagnetMode(magnetMode);
+  }, [drawingsLayer, magnetMode]);
+  useEffect(() => () => drawingsLayer.destroy(), [drawingsLayer]);
+
+  const primitives = useMemo(() => [layer, drawingsLayer], [layer, drawingsLayer]);
 
   const markers = useMemo(
     () => (show.candleMarks ? candlePatternsToMarkers(report.candle_patterns, { mode: 'multi', maxMarkers: 8 }) : []),
@@ -75,8 +110,6 @@ export default function App() {
     ];
   }, [candles, show.levels]);
 
-  // Made-up live prices: a small random step every 300 ms, six hours of chart time per step,
-  // so a new daily candle starts every fourth step.
   const liveState = useRef({ time: 0, price: 0 });
   useEffect(() => {
     const last = candles[candles.length - 1];
@@ -98,7 +131,6 @@ export default function App() {
     setErrors((prev) => [...prev, `${where}: ${error?.message || error}`]);
   }, []);
 
-  // Read by the browser test in e2e/
   useEffect(() => {
     window.__qqDemo = {
       sample: sample.id,
@@ -107,18 +139,21 @@ export default function App() {
       shapes: shapes.length,
       shapeKinds: [...new Set(shapes.map((s) => s.kind))],
       markers: markers.length,
+      drawings: drawingCount,
       errors,
       chart: () => chartRef.current,
+      drawingsLayer: () => drawingsLayer,
     };
-  }, [sample, candles, shapes, markers, errors]);
+  }, [sample, candles, shapes, markers, drawingCount, errors, drawingsLayer]);
 
   return (
     <div className={`page ${theme}`}>
       <header>
-        <h1>Chart and pattern overlays</h1>
+        <h1>Chart, pattern overlays and interactive drawings</h1>
         <p>
           <code>@quantqbit/chart</code> draws the chart. <code>quantqbit-patterns</code> (Python) found the
-          patterns. <code>@quantqbit/pattern-overlays</code> draws them. All prices here are made up.
+          patterns. <code>@quantqbit/pattern-overlays</code> draws them. <code>@quantqbit/drawings</code> adds
+          interactive tools. All prices here are made up.
         </p>
       </header>
 
@@ -156,6 +191,12 @@ export default function App() {
             {TIME_ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
           </select>
         </label>
+        <label>
+          VP mode{' '}
+          <select data-control="vpMode" value={vpMode} onChange={(e) => setVpMode(e.target.value)}>
+            {VP_MODES.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+          </select>
+        </label>
         <Toggle id="t-patterns" label="Chart patterns" checked={show.patterns} onChange={set('patterns')} />
         <Toggle id="t-candle" label="Candle patterns" checked={show.candleMarks} onChange={set('candleMarks')} />
         <Toggle id="t-levels" label="High / low levels" checked={show.levels} onChange={set('levels')} />
@@ -168,6 +209,32 @@ export default function App() {
         </button>
       </section>
 
+      <section className="controls" aria-label="Drawing tools">
+        <span className="muted small">Draw:</span>
+        {DRAWING_TOOLS.map((tool) => (
+          <button
+            key={tool.id || 'select'}
+            type="button"
+            data-tool={tool.id || 'select'}
+            className={activeTool === tool.id ? 'active' : ''}
+            onClick={() => setActiveTool(tool.id)}
+          >
+            {tool.title}
+          </button>
+        ))}
+        <label>
+          Magnet{' '}
+          <select data-control="magnet" value={magnetMode} onChange={(e) => setMagnetMode(e.target.value)}>
+            <option value="off">Off</option>
+            <option value="weak">Weak</option>
+            <option value="strong">Strong</option>
+          </select>
+        </label>
+        <button type="button" data-control="undo" onClick={() => drawingsLayer.undo()}>Undo</button>
+        <button type="button" data-control="redo" onClick={() => drawingsLayer.redo()}>Redo</button>
+        <button type="button" data-control="clearDrawings" onClick={() => drawingsLayer.store.clear()}>Clear</button>
+      </section>
+
       <main>
         <div className="chart" data-testid="chart">
           <Chart
@@ -176,6 +243,7 @@ export default function App() {
             data={candles}
             title={sample.title}
             chartType={chartType}
+            renkoOptions={{ boxSize: 'atr' }}
             timeframe="1day"
             timeZone={timeZone}
             theme={theme}
@@ -187,6 +255,7 @@ export default function App() {
             emaPeriod={9}
             showFibonacci={show.fibonacci}
             showVolumeProfile={show.volumeProfile}
+            volumeProfileMode={vpMode}
             keyboardShortcuts
             onError={onError}
           />

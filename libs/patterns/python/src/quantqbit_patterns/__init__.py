@@ -15,13 +15,33 @@ for what the numbers mean and for the limits of the method.
 
 from .candle import Candle, CandleData
 from .candlestick_patterns import CandlestickPatternDetector
+from .channels_divergence import (
+    Divergence,
+    DivergenceDetector,
+    RegressionChannel,
+    RegressionChannelDetector,
+    compute_macd,
+    compute_regression_channel,
+    compute_rsi,
+    filter_as_of,
+    filter_smc_as_of,
+)
 from .chart_patterns import ChartPatternDetector
 from .drawable import FORMAT, scan, to_drawable
 from .harmonic_patterns import HarmonicPatternDetector
-from .market_structure import MarketStructureAnalyzer
+from .market_structure import MarketStructureAnalyzer, MarketStructureIncremental
+from .smc import (
+    DealingRange,
+    FairValueGap,
+    LiquiditySweep,
+    OrderBlock,
+    SMCDetector,
+    SMCIncremental,
+    SMCResult,
+)
 from .types import ChartPatternResult, ChartPatternType, PatternResult, PatternType
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "FORMAT",
@@ -31,12 +51,29 @@ __all__ = [
     "ChartPatternDetector",
     "ChartPatternResult",
     "ChartPatternType",
+    "DealingRange",
+    "Divergence",
+    "DivergenceDetector",
+    "FairValueGap",
     "HarmonicPatternDetector",
+    "LiquiditySweep",
     "MarketStructureAnalyzer",
+    "MarketStructureIncremental",
     "MultiTimeframeAutoSR",
+    "OrderBlock",
     "PatternResult",
     "PatternType",
+    "RegressionChannel",
+    "RegressionChannelDetector",
+    "SMCDetector",
+    "SMCIncremental",
+    "SMCResult",
     "__version__",
+    "compute_macd",
+    "compute_regression_channel",
+    "compute_rsi",
+    "filter_as_of",
+    "filter_smc_as_of",
     "scan",
     "to_drawable",
 ]

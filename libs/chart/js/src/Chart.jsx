@@ -1,6 +1,8 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import {
   AreaSeries,
+  BarSeries,
+  BaselineSeries,
   CandlestickSeries,
   CrosshairMode,
   HistogramSeries,
@@ -16,7 +18,15 @@ import { deepEqual, useStableDeepValue, useStableList } from './hooks/useStableD
 import { computeEMA } from './indicators/ema.js';
 import { computeFibonacci } from './indicators/fibonacci.js';
 import { nextHeikinAshi, toHeikinAshi } from './indicators/heikinAshi.js';
-import { computeVolumeProfile } from './indicators/volumeProfile.js';
+import { toRenko } from './indicators/renko.js';
+import {
+  computeDevelopingVolumeProfile,
+  computeFixedRangeVolumeProfile,
+  computeRollingVolumeProfile,
+  computeSessionVolumeProfiles,
+  computeVolumeProfile,
+} from './indicators/volumeProfile.js';
+import { alignComparisonSeries, formatPercent } from './series/percentCompare.js';
 import { LevelSegmentsPrimitive, levelsToSegments } from './primitives/LevelSegmentsPrimitive.js';
 import { VerticalLinesPrimitive } from './primitives/VerticalLinesPrimitive.js';
 import { VolumeProfilePrimitive } from './primitives/VolumeProfilePrimitive.js';
@@ -32,6 +42,8 @@ import { bucketStart, timeframeToSeconds } from './time/timeframe.js';
 const SERIES_TYPES = {
   line: LineSeries,
   area: AreaSeries,
+  baseline: BaselineSeries,
+  bars: BarSeries,
   histogram: HistogramSeries,
   candlestick: CandlestickSeries,
 };
@@ -124,6 +136,10 @@ const Chart = forwardRef(function Chart({
   data: dataProp = null,
   series: seriesProp = null,
   chartType = 'candlestick',
+  baselineValue = null,
+  renkoOptions: renkoOptionsProp = null,
+  comparisonMode = 'none',
+  comparisonAnchor = 'first_visible',
   title = '',
   timeframe = '1min',
   timeZone = 'UTC',
@@ -146,6 +162,11 @@ const Chart = forwardRef(function Chart({
   fibonacciLookback = 66,
   fibonacciLevels: fibonacciLevelsProp = null,
   volumeProfileLookback = 55,
+  volumeProfileMode = 'lookback',
+  volumeProfileRange: volumeProfileRangeProp = null,
+  volumeProfileBins = 24,
+  volumeProfileSource = null,
+  volumeProfileOptions: volumeProfileOptionsProp = null,
   volumeProfileFormat = null,
   verticalLines: verticalLinesProp = null,
   markers: markersProp = null,
@@ -174,7 +195,13 @@ const Chart = forwardRef(function Chart({
   containerStyle = EMPTY_OBJECT,
 }, ref) {
   const isHeikinAshi = chartType === 'heikin_ashi';
-  const isOhlcChart = chartType === 'candlestick' || isHeikinAshi;
+  const isHollow = chartType === 'hollow_candlestick';
+  const isBars = chartType === 'bars';
+  const isRenko = chartType === 'renko';
+  const isArea = chartType === 'area';
+  const isBaseline = chartType === 'baseline';
+  const isPercentCompare = comparisonMode === 'percent';
+  const isOhlcChart = !isPercentCompare && (chartType === 'candlestick' || isHollow || isHeikinAshi || isBars || isRenko);
   const hasMain = Array.isArray(dataProp);
 
   // Object and array props keep their previous identity while their contents are unchanged, so
@@ -189,6 +216,9 @@ const Chart = forwardRef(function Chart({
   const paneStretch = useStableDeepValue(paneStretchProp);
   const priceLineOptions = useStableDeepValue(priceLineOptionsProp);
   const fibonacciLevels = useStableDeepValue(fibonacciLevelsProp);
+  const volumeProfileRange = useStableDeepValue(volumeProfileRangeProp);
+  const volumeProfileOptions = useStableDeepValue(volumeProfileOptionsProp);
+  const renkoOptions = useStableDeepValue(renkoOptionsProp);
   const primitives = useStableList(primitivesProp);
   const stableTheme = useStableDeepValue(themeProp);
   const theme = useMemo(() => resolveTheme(stableTheme), [stableTheme]);
@@ -245,6 +275,11 @@ const Chart = forwardRef(function Chart({
   const lastVisibleDatesKeyRef = useRef('');
   const visibleDatesTimerRef = useRef(null);
   const scheduleVisibleDatesEmitRef = useRef(null);
+  const vpUpdateTimerRef = useRef(null);
+  const scheduleVpUpdateRef = useRef(null);
+  const compareTimerRef = useRef(null);
+  const scheduleCompareUpdateRef = useRef(null);
+  const renkoResultRef = useRef(null);
 
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showFib, setShowFib] = useState(showFibonacci);
@@ -273,6 +308,8 @@ const Chart = forwardRef(function Chart({
     timeframeSeconds,
     isHeikinAshi,
     isOhlcChart,
+    isPercentCompare,
+    comparisonAnchor,
     chartType,
     showTooltip,
     showLegend,
@@ -323,12 +360,31 @@ const Chart = forwardRef(function Chart({
   // What the main series draws for a list of real candles (sorted). For Heikin-Ashi it also
   // seats haPrevRef on the candle before the last one, so live prices continue the same chain.
   const toMainSeriesData = (sortedData) => {
-    if (chartType === 'candlestick') return sortedData;
+    if (isPercentCompare) {
+      const seriesMap = { main: sortedData };
+      if (seriesConfig && typeof seriesConfig === 'object') {
+        Object.entries(seriesConfig).forEach(([id, cfg]) => {
+          if (cfg && (cfg.pane ?? 0) === 0 && (cfg.priceScale ?? cfg.options?.priceScaleId ?? 'right') === 'right' && Array.isArray(cfg.data)) {
+            seriesMap[id] = cfg.data;
+          }
+        });
+      }
+      const anchorOpt = typeof comparisonAnchor === 'number' ? comparisonAnchor : null;
+      const aligned = alignComparisonSeries(seriesMap, { anchorTime: anchorOpt, primaryId: 'main' });
+      return aligned.series.main || [];
+    }
+    if (chartType === 'candlestick' || isHollow || isBars) return sortedData;
     if (isHeikinAshi) {
       const ha = toHeikinAshi(sortedData);
       haPrevRef.current = ha.length >= 2 ? ha[ha.length - 2] : null;
       return ha;
     }
+    if (isRenko) {
+      const renko = toRenko(sortedData, renkoOptions || {});
+      renkoResultRef.current = renko;
+      return renko.bricks;
+    }
+    renkoResultRef.current = null;
     return sortedData
       .map((d) => ({ time: d.time, value: d.value ?? d.close }))
       .filter((d) => typeof d.value === 'number');
@@ -425,14 +481,56 @@ const Chart = forwardRef(function Chart({
     delete seriesRefs.current[id];
   };
 
+  const applyPercentComparison = (chart, visibleFrom = null) => {
+    if (!isPercentCompare || !chart || isDisposedRef.current) return;
+    const seriesMap = {};
+    if (seriesRefs.current.main && Array.isArray(dataRef.current) && dataRef.current.length > 0) {
+      seriesMap.main = dataRef.current;
+    }
+    const config = seriesConfig;
+    if (config && typeof config === 'object') {
+      Object.entries(config).forEach(([id, cfg]) => {
+        if (id === 'main' || !cfg || !Array.isArray(cfg.data)) return;
+        const pane = Number.isInteger(cfg.pane) && cfg.pane >= 0 ? cfg.pane : 0;
+        const scaleId = cfg.priceScale ?? cfg.options?.priceScaleId ?? 'right';
+        if (pane === 0 && scaleId === 'right') seriesMap[id] = cfg.data;
+      });
+    }
+    const keys = Object.keys(seriesMap);
+    if (keys.length === 0) return;
+    const explicitAnchor = typeof comparisonAnchor === 'number' ? comparisonAnchor : null;
+    const effectiveVisible = explicitAnchor === null && comparisonAnchor === 'first_visible' ? visibleFrom : null;
+    const aligned = alignComparisonSeries(seriesMap, {
+      anchorTime: explicitAnchor,
+      visibleFrom: effectiveVisible,
+      primaryId: seriesMap.main ? 'main' : keys[0],
+    });
+    keys.forEach((id) => {
+      const refEntry = seriesRefs.current[id];
+      const pts = aligned.series[id];
+      if (!refEntry?.series || !Array.isArray(pts)) return;
+      try {
+        refEntry.series.setData(pts);
+        refEntry.prevLen = pts.length;
+        refEntry.lastTime = pts.length ? pts[pts.length - 1].time : null;
+      } catch (error) {
+        reportError('comparison', error);
+      }
+    });
+  };
+  const applyPercentComparisonRef = useRef(applyPercentComparison);
+  applyPercentComparisonRef.current = applyPercentComparison;
+
   const describeSeries = (cfg) => {
-    const type = cfg.type || 'line';
+    const type = isPercentCompare && (cfg.pane ?? 0) === 0 && (cfg.priceScale ?? cfg.options?.priceScaleId ?? 'right') === 'right'
+      ? 'line'
+      : (cfg.type || 'line');
     const scaleId = cfg.priceScale ?? cfg.options?.priceScaleId ?? 'right';
     const pane = Number.isInteger(cfg.pane) && cfg.pane >= 0 ? cfg.pane : 0;
-    // Prices use the chart's price format. Everything else (volume, open interest, an
-    // indicator in its own pane) defaults to short numbers such as 1.2M.
     const isPrice = type === 'candlestick' || (scaleId === 'right' && pane === 0);
-    const format = cfg.format ?? (isPrice ? priceFormat : 'compact');
+    const format = isPercentCompare && pane === 0 && scaleId === 'right'
+      ? formatPercent
+      : (cfg.format ?? (isPrice ? priceFormat : 'compact'));
     return { type, scaleId, pane, format };
   };
 
@@ -522,8 +620,13 @@ const Chart = forwardRef(function Chart({
       }
 
       const hadNoData = (seriesRef.prevLen || 0) === 0;
+      const isCompareTarget = isPercentCompare && seriesRef.pane === 0 && seriesRef.scaleId === 'right';
       try {
-        if (seriesRef.type === 'candlestick') {
+        if (isCompareTarget) {
+          // Populated together with all compared series via applyPercentComparison below
+          seriesRef.prevLen = Array.isArray(cfg.data) ? cfg.data.length : 0;
+          seriesRef.lastTime = seriesRef.prevLen ? cfg.data[seriesRef.prevLen - 1].time : null;
+        } else if (seriesRef.type === 'candlestick') {
           drawCandleSeries(seriesRef, mergeLiveCandles(cfg.data, seriesRef), cfg.heikinAshi);
           seriesRef.prevLen = seriesRef.candles.length;
           seriesRef.lastTime = seriesRef.prevLen ? seriesRef.candles[seriesRef.prevLen - 1].time : null;
@@ -581,6 +684,14 @@ const Chart = forwardRef(function Chart({
       try {
         chart.applyOptions({ rightPriceScale: { autoScale: true, scaleMargins: { top: 0.08, bottom: 0.08 } } });
       } catch (_) { /* ignore */ }
+    }
+
+    if (isPercentCompare) {
+      let visibleFrom = null;
+      if (comparisonAnchor === 'first_visible') {
+        try { visibleFrom = chart.timeScale().getVisibleRange()?.from ?? null; } catch (_) { /* ignore */ }
+      }
+      applyPercentComparisonRef.current(chart, visibleFrom);
     }
 
     updateLevelsRef.current(chart);
@@ -663,10 +774,42 @@ const Chart = forwardRef(function Chart({
 
     // The `data` series
     if (hasMain) {
-      const formatter = resolveFormatter(priceFormat);
+      const effectiveFormat = isPercentCompare ? formatPercent : priceFormat;
+      const formatter = resolveFormatter(effectiveFormat);
       const customFormat = formatter ? { priceFormat: { type: 'custom', formatter, minMove: 0.01 } } : {};
-      const mainSeries = isOhlcChart
-        ? chart.addSeries(CandlestickSeries, {
+      let mainSeries;
+      let mainKind = 'line';
+      if (isPercentCompare) {
+        mainSeries = chart.addSeries(LineSeries, {
+          color: theme.line,
+          lineWidth: 2,
+          priceScaleId: 'right',
+          ...customFormat,
+        });
+        mainKind = 'line';
+      } else if (isBars) {
+        mainSeries = chart.addSeries(BarSeries, {
+          upColor: theme.up,
+          downColor: theme.down,
+          priceScaleId: 'right',
+          ...customFormat,
+        });
+        mainKind = 'bars';
+      } else if (isHollow) {
+        mainSeries = chart.addSeries(CandlestickSeries, {
+          upColor: 'transparent',
+          downColor: theme.down,
+          borderUpColor: theme.up,
+          borderDownColor: theme.down,
+          borderVisible: true,
+          wickUpColor: theme.up,
+          wickDownColor: theme.down,
+          priceScaleId: 'right',
+          ...customFormat,
+        });
+        mainKind = 'candlestick';
+      } else if (isOhlcChart) {
+        mainSeries = chart.addSeries(CandlestickSeries, {
           upColor: theme.up,
           downColor: theme.down,
           borderVisible: false,
@@ -674,15 +817,47 @@ const Chart = forwardRef(function Chart({
           wickDownColor: theme.down,
           priceScaleId: 'right',
           ...customFormat,
-        })
-        : chart.addSeries(LineSeries, {
+        });
+        mainKind = 'candlestick';
+      } else if (isArea) {
+        mainSeries = chart.addSeries(AreaSeries, {
+          lineColor: theme.line,
+          topColor: theme.areaTop || 'rgba(76, 154, 255, 0.32)',
+          bottomColor: theme.areaBottom || 'rgba(76, 154, 255, 0.02)',
+          lineWidth: 2,
+          priceScaleId: 'right',
+          ...customFormat,
+        });
+        mainKind = 'area';
+      } else if (isBaseline) {
+        const firstBar = dataRef.current[0];
+        const baseVal = Number.isFinite(Number(baselineValue)) && baselineValue !== null
+          ? Number(baselineValue)
+          : Number(firstBar?.close ?? firstBar?.value ?? 0);
+        mainSeries = chart.addSeries(BaselineSeries, {
+          baseValue: { type: 'price', price: baseVal },
+          topLineColor: theme.baselineTopLine || theme.up,
+          topFillColor1: theme.baselineTopFill1 || 'rgba(38, 166, 154, 0.28)',
+          topFillColor2: theme.baselineTopFill2 || 'rgba(38, 166, 154, 0.02)',
+          bottomLineColor: theme.baselineBottomLine || theme.down,
+          bottomFillColor1: theme.baselineBottomFill1 || 'rgba(239, 83, 80, 0.02)',
+          bottomFillColor2: theme.baselineBottomFill2 || 'rgba(239, 83, 80, 0.28)',
+          lineWidth: 2,
+          priceScaleId: 'right',
+          ...customFormat,
+        });
+        mainKind = 'baseline';
+      } else {
+        mainSeries = chart.addSeries(LineSeries, {
           color: theme.line,
           lineWidth: 2,
           priceScaleId: 'right',
           ...customFormat,
         });
+        mainKind = 'line';
+      }
       seriesRefs.current.main = {
-        id: 'main', series: mainSeries, type: isOhlcChart ? 'candlestick' : 'line', scaleId: 'right', pane: 0, format: priceFormat, isMain: true, label: '',
+        id: 'main', series: mainSeries, type: mainKind, scaleId: 'right', pane: 0, format: effectiveFormat, isMain: true, label: '',
       };
       mainSeries.setData(toMainSeriesDataRef.current(dataRef.current));
       const last = dataRef.current[dataRef.current.length - 1];
@@ -692,6 +867,14 @@ const Chart = forwardRef(function Chart({
 
     // The `series` prop
     syncSeriesRef.current(chart);
+    if (isPercentCompare) {
+      let visibleFrom = null;
+      if (comparisonAnchor === 'first_visible') {
+        try { visibleFrom = chart.timeScale().getVisibleRange()?.from ?? null; } catch (_) { /* ignore */ }
+      }
+      applyPercentComparisonRef.current(chart, visibleFrom);
+    }
+
     updateLevelsRef.current(chart);
 
     // First view
@@ -755,10 +938,18 @@ const Chart = forwardRef(function Chart({
 
       const refs = seriesRefs.current;
       const mainRef = refs.main;
-      const formatPrice = (value) => formatValue(value, now.priceFormat);
-      const realBar = mainRef && typeof param.time === 'number'
-        ? dataRef.current[findByTime(dataRef.current, param.time)] || null
-        : null;
+      const formatPrice = (value) => formatValue(value, now.isPercentCompare ? formatPercent : now.priceFormat);
+      let realBar = null;
+      if (mainRef && typeof param.time === 'number') {
+        if (now.chartType === 'renko' && renkoResultRef.current?.bricks?.length) {
+          const bricks = renkoResultRef.current.bricks;
+          const bIdx = findByTime(bricks, param.time);
+          const brick = bIdx >= 0 ? bricks[bIdx] : null;
+          realBar = brick ? (dataRef.current[brick.sourceEndIndex] || null) : null;
+        } else {
+          realBar = dataRef.current[findByTime(dataRef.current, param.time)] || null;
+        }
+      }
 
       if (now.showLegend && now.isOhlcChart && realBar && Number.isFinite(realBar.open)) {
         let ownLegend;
@@ -805,7 +996,7 @@ const Chart = forwardRef(function Chart({
             rows.push({ text: `HA L: ${formatPrice(drawn.low)}` });
             rows.push({ text: `HA C: ${formatPrice(drawn.close)}` });
             if (realBar && typeof realBar.close === 'number') rows.push({ text: `Price: ${formatPrice(realBar.close)}`, note });
-          } else if (now.chartType === 'candlestick') {
+          } else if (now.chartType === 'candlestick' || now.chartType === 'hollow_candlestick' || now.chartType === 'bars' || now.chartType === 'renko') {
             rows.push({ text: `O: ${formatPrice(drawn.open)}` });
             rows.push({ text: `H: ${formatPrice(drawn.high)}` });
             rows.push({ text: `L: ${formatPrice(drawn.low)}` });
@@ -921,6 +1112,8 @@ const Chart = forwardRef(function Chart({
       const totalBars = dataRef.current ? dataRef.current.length : 0;
       if (totalBars === 0) return;
       scheduleVisibleDatesEmit();
+      if (typeof scheduleVpUpdateRef.current === 'function') scheduleVpUpdateRef.current();
+      if (typeof scheduleCompareUpdateRef.current === 'function') scheduleCompareUpdateRef.current();
 
       const now = latest.current;
       const threshold = typeof now.loadMoreThreshold === 'number' ? now.loadMoreThreshold : 50;
@@ -936,12 +1129,46 @@ const Chart = forwardRef(function Chart({
         now.onNeedNewerData();
       }
     };
+    if (isPercentCompare && comparisonAnchor === 'first_visible') {
+      let lastCompareRun = Date.now();
+      scheduleCompareUpdateRef.current = () => {
+        const elapsed = Date.now() - lastCompareRun;
+        const run = () => {
+          if (isDisposedRef.current || chartRef.current !== chart) return;
+          let visFrom = null;
+          try { visFrom = chart.timeScale().getVisibleRange()?.from ?? null; } catch (_) { return; }
+          applyPercentComparisonRef.current(chart, visFrom);
+        };
+        if (elapsed >= 80) {
+          lastCompareRun = Date.now();
+          run();
+        } else if (!compareTimerRef.current) {
+          compareTimerRef.current = setTimeout(() => {
+            compareTimerRef.current = null;
+            lastCompareRun = Date.now();
+            run();
+          }, 80 - elapsed);
+        }
+      };
+    } else {
+      scheduleCompareUpdateRef.current = null;
+    }
+
     timeScale.subscribeVisibleLogicalRangeChange(visibleRangeChangeHandler);
     cleanupFunctionsRef.current.push(() => {
       if (visibleDatesTimerRef.current) {
         clearTimeout(visibleDatesTimerRef.current);
         visibleDatesTimerRef.current = null;
       }
+      if (vpUpdateTimerRef.current) {
+        clearTimeout(vpUpdateTimerRef.current);
+        vpUpdateTimerRef.current = null;
+      }
+      if (compareTimerRef.current) {
+        clearTimeout(compareTimerRef.current);
+        compareTimerRef.current = null;
+      }
+      scheduleCompareUpdateRef.current = null;
       try { timeScale.unsubscribeVisibleLogicalRangeChange(visibleRangeChangeHandler); } catch (_) { /* disposed */ }
     });
 
@@ -1044,7 +1271,7 @@ const Chart = forwardRef(function Chart({
     // `data` and the series are read here only to fill a new chart; later changes are applied
     // by the effects below without rebuilding it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartType, timeframe, chartOptions, theme, clock, priceFormat, hasMain, setRangeQuietly]);
+  }, [chartType, isPercentCompare, comparisonAnchor, baselineValue, renkoOptions, timeframe, chartOptions, theme, clock, priceFormat, hasMain, setRangeQuietly]);
 
   // Remove the tooltip box when the component goes away
   useEffect(() => () => {
@@ -1199,7 +1426,11 @@ const Chart = forwardRef(function Chart({
           bars.push(newBar);
           dataRef.current = ensureStrictAscending(bars);
         }
-        mainSeries.update(heikin ? (nextHeikinAshi(haPrevRef.current, newBar) || newBar) : newBar);
+        if (now.chartType === 'renko' || now.isPercentCompare) {
+          mainSeries.setData(toMainSeriesDataRef.current(dataRef.current));
+        } else {
+          mainSeries.update(heikin ? (nextHeikinAshi(haPrevRef.current, newBar) || newBar) : newBar);
+        }
         // A new candle can be a new time on the axis
         recountSeriesMarkersRef.current();
         if (typeof now.onDataUpdate === 'function') now.onDataUpdate(dataRef.current);
@@ -1212,11 +1443,19 @@ const Chart = forwardRef(function Chart({
         bar.low = Math.min(bar.low, price);
         bar.close = price;
         if (bars.length > 0) bars[bars.length - 1] = { ...bar };
-        mainSeries.update(heikin ? (nextHeikinAshi(haPrevRef.current, bar) || bar) : { ...bar });
+        if (now.chartType === 'renko') {
+          mainSeries.setData(toMainSeriesDataRef.current(dataRef.current));
+        } else {
+          mainSeries.update(heikin ? (nextHeikinAshi(haPrevRef.current, bar) || bar) : { ...bar });
+        }
       } else {
         bar.value = price;
         if (bars.length > 0) bars[bars.length - 1] = { ...bar };
-        mainSeries.update({ time: bar.time, value: price });
+        if (now.isPercentCompare) {
+          mainSeries.setData(toMainSeriesDataRef.current(dataRef.current));
+        } else {
+          mainSeries.update({ time: bar.time, value: price });
+        }
       }
     } catch (error) {
       reportError('pushTick', error);
@@ -1295,6 +1534,14 @@ const Chart = forwardRef(function Chart({
         try {
           chart.applyOptions({ rightPriceScale: { autoScale: true, scaleMargins: { top: 0.08, bottom: 0.08 } } });
         } catch (_) { /* ignore */ }
+      }
+
+      if (latest.current.isPercentCompare) {
+        let visibleFrom = null;
+        if (latest.current.comparisonAnchor === 'first_visible') {
+          try { visibleFrom = chart.timeScale().getVisibleRange()?.from ?? null; } catch (_) { /* ignore */ }
+        }
+        applyPercentComparisonRef.current(chart, visibleFrom);
       }
 
       updateLevelsRef.current(chart);
@@ -1459,38 +1706,151 @@ const Chart = forwardRef(function Chart({
       }
     }
 
-    // Volume profile needs per-candle volume; it is skipped when there is none
-    const vpBars = hasOverlayBars ? bars : bars.slice(-Math.max(10, volumeProfileLookback));
-    if (showVP && vpBars.length >= 10 && vpBars.some((bar) => bar.volume > 0)) {
-      const profile = computeVolumeProfile(vpBars);
-      const startTime = vpBars[0].time;
-      const endTime = vpBars[vpBars.length - 1].time;
-      if (profile && startTime < endTime) {
-        if (mainSeries) {
-          try {
-            const primitive = new VolumeProfilePrimitive({
-              buyColor: theme.profileBuy,
-              sellColor: theme.profileSell,
-              pocColor: theme.profilePointOfControl || theme.pointOfControl,
-              textColor: theme.profileText,
-              // Read at draw time, so a new function on every render does not rebuild the layers
-              formatVolume: (value) => {
-                const own = latest.current.volumeProfileFormat;
-                if (typeof own === 'function') return own(value);
-                return (resolveFormatter(priceFormat === 'indian' ? 'indian' : 'compact') || formatCompact)(value);
-              },
-            });
-            mainSeries.attachPrimitive(primitive);
-            primitive.setData(profile);
-            vpPrimitiveRef.current = { series: mainSeries, primitive };
-          } catch (error) {
-            reportError('overlay', error);
+    // Volume profile needs per-candle volume or an explicit external volumeSource
+    const hasExternalVolume = volumeProfileSource != null;
+    const vpOpts = {
+      bins: volumeProfileBins,
+      ...(volumeProfileOptions || {}),
+      volumeSource: volumeProfileSource,
+    };
+    const throttleMs = Number.isFinite(vpOpts.throttleMs) ? Math.max(0, vpOpts.throttleMs) : 80;
+    const makeVpFormatter = () => (value) => {
+      const own = latest.current.volumeProfileFormat;
+      if (typeof own === 'function') return own(value);
+      return (resolveFormatter(priceFormat === 'indian' ? 'indian' : 'compact') || formatCompact)(value);
+    };
+    const ensureVpPrimitive = () => {
+      if (!mainSeries) return null;
+      if (vpPrimitiveRef.current?.series === mainSeries) return vpPrimitiveRef.current.primitive;
+      const primitive = new VolumeProfilePrimitive({
+        buyColor: theme.profileBuy,
+        sellColor: theme.profileSell,
+        pocColor: theme.profilePointOfControl || theme.pointOfControl,
+        textColor: theme.profileText,
+        showHVN: !!vpOpts.showHVN,
+        showLVN: !!vpOpts.showLVN,
+        showDeveloping: !!vpOpts.showDeveloping,
+        showNakedPOC: !!vpOpts.showNakedPOC,
+        formatVolume: makeVpFormatter(),
+      });
+      mainSeries.attachPrimitive(primitive);
+      vpPrimitiveRef.current = { series: mainSeries, primitive };
+      return primitive;
+    };
+    const barsHaveVolume = (list) => hasExternalVolume || list.some((bar) => bar.volume > 0);
+    const drawVpLines = (profile, startTime, endTime) => {
+      removeAll(vpSeriesRef.current);
+      vpSeriesRef.current = [];
+      if (!profile || !(startTime < endTime)) return;
+      const line = { lineStyle: 2, lineWidth: 1, lastValueVisible: true, startTime, endTime };
+      addLevelLine(vpSeriesRef.current, { ...line, color: theme.valueAreaHigh, title: 'VAH', price: profile.vah });
+      addLevelLine(vpSeriesRef.current, { ...line, color: theme.valueAreaLow, title: 'VAL', price: profile.val });
+      addLevelLine(vpSeriesRef.current, { ...line, color: theme.pointOfControl, title: 'POC', price: profile.poc, lineWidth: 2, lineStyle: 0 });
+    };
+
+    scheduleVpUpdateRef.current = null;
+    if (vpUpdateTimerRef.current) {
+      clearTimeout(vpUpdateTimerRef.current);
+      vpUpdateTimerRef.current = null;
+    }
+
+    if (showVP && bars.length >= 2) {
+      try {
+        if (volumeProfileMode === 'session' && barsHaveVolume(bars)) {
+          const sessionResult = computeSessionVolumeProfiles(bars, {
+            ...vpOpts,
+            timeZone: clock.timeZone,
+            session,
+          });
+          if (sessionResult.sessions.length > 0 && mainSeries) {
+            const primitive = ensureVpPrimitive();
+            primitive?.setData(null);
+            primitive?.setSessions(sessionResult.sessions);
+            if (vpOpts.showNakedPOC) primitive?.setNakedPOCs(sessionResult.nakedPOCs);
+            const lastSess = sessionResult.sessions[sessionResult.sessions.length - 1];
+            drawVpLines(lastSess.profile, lastSess.startTime, lastSess.endTime);
+          }
+        } else if (volumeProfileMode === 'fixed' && volumeProfileRange && barsHaveVolume(bars)) {
+          const fixed = computeFixedRangeVolumeProfile(bars, {
+            ...vpOpts,
+            fromTime: volumeProfileRange.from,
+            toTime: volumeProfileRange.to,
+          });
+          if (fixed && fixed.maxVolume > 0 && fixed.startTime < fixed.endTime) {
+            const primitive = ensureVpPrimitive();
+            primitive?.setData(fixed, { startTime: fixed.startTime, endTime: fixed.endTime });
+            if (vpOpts.showDeveloping) {
+              const sIdx = lowerBoundByTime(bars, fixed.startTime);
+              const eIdx = lowerBoundByTime(bars, fixed.endTime + 1);
+              primitive?.setDeveloping(computeDevelopingVolumeProfile(bars.slice(sIdx, eIdx), vpOpts));
+            }
+            drawVpLines(fixed, fixed.startTime, fixed.endTime);
+          }
+        } else if (volumeProfileMode === 'rolling' && barsHaveVolume(bars)) {
+          const win = Math.max(2, vpOpts.windowBars ?? volumeProfileLookback);
+          const rolling = computeRollingVolumeProfile(bars, { ...vpOpts, windowBars: win });
+          const tailBars = bars.slice(-win);
+          const tailProfile = tailBars.length >= 2 ? computeVolumeProfile(tailBars, vpOpts) : null;
+          if (tailProfile && tailProfile.maxVolume > 0) {
+            const primitive = ensureVpPrimitive();
+            primitive?.setData(tailProfile);
+            if (rolling.length > 0) {
+              primitive?.setOptions({ showDeveloping: true });
+              primitive?.setDeveloping(rolling);
+            }
+            drawVpLines(tailProfile, tailBars[0].time, tailBars[tailBars.length - 1].time);
+          }
+        } else if (volumeProfileMode === 'visible' && barsHaveVolume(bars)) {
+          const updateVisibleProfile = () => {
+            if (isDisposedRef.current || chartRef.current !== chart) return;
+            let range = null;
+            try { range = chart.timeScale().getVisibleRange(); } catch (_) { return; }
+            let slice = bars;
+            if (range && typeof range.from === 'number' && typeof range.to === 'number') {
+              const i0 = lowerBoundByTime(bars, range.from);
+              const i1 = lowerBoundByTime(bars, range.to + 1);
+              if (i1 - i0 >= 2) slice = bars.slice(i0, i1);
+            }
+            if (slice.length < 2 || !barsHaveVolume(slice)) return;
+            const profile = computeVolumeProfile(slice, vpOpts);
+            if (!profile || !(profile.maxVolume > 0)) return;
+            const primitive = ensureVpPrimitive();
+            primitive?.setData(profile);
+            if (vpOpts.showDeveloping) primitive?.setDeveloping(computeDevelopingVolumeProfile(slice, vpOpts));
+            drawVpLines(profile, slice[0].time, slice[slice.length - 1].time);
+          };
+          updateVisibleProfile();
+          let lastRun = Date.now();
+          scheduleVpUpdateRef.current = () => {
+            const elapsed = Date.now() - lastRun;
+            if (elapsed >= throttleMs) {
+              lastRun = Date.now();
+              updateVisibleProfile();
+            } else if (!vpUpdateTimerRef.current) {
+              vpUpdateTimerRef.current = setTimeout(() => {
+                vpUpdateTimerRef.current = null;
+                lastRun = Date.now();
+                updateVisibleProfile();
+              }, throttleMs - elapsed);
+            }
+          };
+        } else {
+          // Default 'lookback' mode (100% backwards-compatible)
+          const vpBars = hasOverlayBars ? bars : bars.slice(-Math.max(10, volumeProfileLookback));
+          if (vpBars.length >= 10 && barsHaveVolume(vpBars)) {
+            const profile = computeVolumeProfile(vpBars, vpOpts);
+            const startTime = vpBars[0].time;
+            const endTime = vpBars[vpBars.length - 1].time;
+            if (profile && profile.maxVolume > 0 && startTime < endTime) {
+              const primitive = ensureVpPrimitive();
+              primitive?.setData(profile);
+              if (vpOpts.showDeveloping) primitive?.setDeveloping(computeDevelopingVolumeProfile(vpBars, vpOpts));
+              drawVpLines(profile, startTime, endTime);
+            }
           }
         }
-        const line = { lineStyle: 2, lineWidth: 1, lastValueVisible: true, startTime, endTime };
-        addLevelLine(vpSeriesRef.current, { ...line, color: theme.valueAreaHigh, title: 'VAH', price: profile.vah });
-        addLevelLine(vpSeriesRef.current, { ...line, color: theme.valueAreaLow, title: 'VAL', price: profile.val });
-        addLevelLine(vpSeriesRef.current, { ...line, color: theme.pointOfControl, title: 'POC', price: profile.poc, lineWidth: 2, lineStyle: 0 });
+      } catch (error) {
+        reportError('overlay', error);
       }
     }
 
@@ -1551,7 +1911,9 @@ const Chart = forwardRef(function Chart({
     // These lines and bars have times of their own, and removing them takes times away
     recountSeriesMarkersRef.current();
   }, [showFib, showVP, showVolume, showEMA, emaPeriod, emaData, overlayBars, data, isOhlcChart, seriesConfig,
-    fibonacciLookback, fibonacciLevels, volumeProfileLookback, theme, priceFormat, chartGeneration, reportError]);
+    fibonacciLookback, fibonacciLevels, volumeProfileLookback, volumeProfileMode, volumeProfileRange,
+    volumeProfileBins, volumeProfileSource, volumeProfileOptions, clock, session, theme, priceFormat,
+    chartGeneration, reportError]);
 
   // ── Vertical lines ──────────────────────────────────────────────────────────────────────
 

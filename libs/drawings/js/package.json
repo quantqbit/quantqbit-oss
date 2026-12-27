@@ -1,0 +1,61 @@
+{
+  "name": "@quantqbit/drawings",
+  "version": "0.1.0",
+  "description": "Interactive drawing tools for Lightweight Charts: trendlines, channels, Fibonacci, anchored VWAP, fixed-range volume profile, risk-reward boxes, magnet and ruler.",
+  "license": "MIT",
+  "author": "QuantQbit",
+  "keywords": [
+    "lightweight-charts",
+    "drawings",
+    "trendline",
+    "fibonacci",
+    "anchored-vwap",
+    "volume-profile",
+    "risk-reward",
+    "trading"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quantqbit/quantqbit-oss.git",
+    "directory": "libs/drawings/js"
+  },
+  "homepage": "https://github.com/quantqbit/quantqbit-oss/tree/main/libs/drawings/js#readme",
+  "bugs": "https://github.com/quantqbit/quantqbit-oss/issues",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && node ../../../tools/copy-types.mjs",
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:package": "publint --strict"
+  },
+  "peerDependencies": {
+    "lightweight-charts": "^5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
